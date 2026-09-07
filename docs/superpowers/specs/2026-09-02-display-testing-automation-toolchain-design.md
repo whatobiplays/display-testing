@@ -1,14 +1,12 @@
 # Display Testing Automation Toolchain — Umbrella Design
 
-| Field | Value |
-|---|---|
-| Document ID | DESIGN-001 |
-| Status | Draft |
-| Owner | WhatObiPlays |
-| Last Updated | 2026-09-02 |
-| Depends On | Approved handheld display-quality methodology |
-| Supersedes | None |
-| Superseded By | None |
+**Document ID:** DESIGN-001  
+**Status:** Ready for Implementation  
+**Owner:** Daniel  
+**Last Updated:** 2026-09-07  
+**Depends On:** Approved handheld display-quality methodology  
+**Supersedes:** None  
+**Superseded By:** None
 
 ## 1. Purpose
 
