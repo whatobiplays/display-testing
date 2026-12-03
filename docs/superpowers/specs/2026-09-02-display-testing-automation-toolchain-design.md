@@ -3,7 +3,7 @@
 **Document ID:** DESIGN-001  
 **Status:** Ready for Implementation  
 **Owner:** Daniel  
-**Last Updated:** 2026-09-07  
+**Last Updated:** 2026-12-01  
 **Depends On:** Approved handheld display-quality methodology  
 **Supersedes:** None  
 **Superseded By:** None
@@ -20,7 +20,7 @@ This is the umbrella design. It governs narrower subsystem specifications and im
 
 The system must:
 
-1. Reduce the standard SDR panel test to approximately 60 minutes of hands-on work after a 15-minute warm-up.
+1. Automate repeatable SDR panel testing without a fixed total-session or hands-on time limit; preserve the full approved methodology and required physical gates.
 2. Preserve the approved default-mode and best-mode test policy.
 3. Automate every reliable software step while leaving physical actions and unsupported equipment controls explicit.
 4. Produce immutable, traceable raw evidence and reproducible derived results.
@@ -43,7 +43,7 @@ The system must:
 - Guided instrumented SDR measurement.
 - Controlled-state inspection, application, verification, and restoration.
 - Static panel-inspection patterns.
-- Pursuit-camera planning, capture guidance, ingestion, validation, and deterministic processing.
+- Guided use of the official TestUFO Ghosting webpage on the handheld for pursuit-camera planning, capture, ingestion, validation, and deterministic processing.
 - Measurement normalization, calculations, charts, reports, comparison storage, and editorial evidence.
 - Later Windows, Linux x86-64, and Linux ARM64 device clients.
 - A separately qualified Windows HDR extension.
@@ -53,6 +53,7 @@ The system must:
 - Reverse engineering the NEEWER slider's BLE protocol.
 - Depending on an undocumented Fujifilm remote-control API.
 - Fragile screen-coordinate or image-recognition automation of ColourSpace.
+- Developing or shipping a local TestUFO clone, frozen website copy, or replacement UFO renderer in v1; a local renderer in v2 is only a possibility, not a committed deliverable.
 - Treating pursuit photographs as gray-to-gray response-time or input-latency measurements.
 - A combined display score.
 - A cloud backend, user accounts, analytics, or automatic publishing.
@@ -75,23 +76,23 @@ Each standard test uses:
 - Adaptive brightness, night light, and battery-saving display changes disabled.
 - Factory ICC and OEM color processing retained.
 - A cleaned panel, dark-room measurement, and recorded ambient conditions.
-- A 15-minute warm-up before the 60-minute hands-on clock.
+- A 15-minute continuously-on display warm-up before measurement, repeated after screen-off, power cycling, or a material refresh/HDR timing-path change. Preset or brightness changes require their defined stabilization, not another full warm-up. This is not a fixed-duration session clock.
 
 The system captures intended state, observed state, application evidence, verification evidence, and restoration evidence. Vendor restrictions are never hidden; a reasoned operator override is recorded when a setting cannot be controlled or verified.
 
 ### 4.2 Display-mode policy
 
-The factory-default mode receives a complete measurement run. Every selectable preset receives a fast screening of white point, luminance, and RGB primaries. The most accurate preset receives a complete run when materially different from default. The workflow does not create a custom calibration profile.
+The factory-default picture preset receives a complete measurement run. Every selectable preset receives a short screening at matched verified luminance: D65 white and full red, green, and blue primaries measured against sRGB/D65, with arithmetic mean ΔE2000 and uncertainty retained. Select an additional nondefault preset for a full run only when its advantage over factory default exceeds supported measurement uncertainty. If multiple nondefault presets tie for best while outperforming factory default, pick the first in the session-recorded device preset enumeration order, retain the tie set and uncertainty, and never claim that the selected preset is more accurate than its tied peers. A tie including factory default favors factory default. Presets whose luminance cannot be matched are not claimed more accurate by this rule. Screening alone cannot support a complete-mode accuracy claim. The workflow does not create a custom calibration profile.
 
 ### 4.3 Standard SDR matrix
 
-Color and uniformity testing target 200 cd/m², or maximum brightness when 200 cd/m² cannot be reached.
+Color and uniformity testing target 200 cd/m² (in tolerance: 196–204 cd/m²). If no stable setting is in tolerance, including coarse control steps or an insufficient maximum, use the nearest verified stable setting, report its actual luminance and out-of-tolerance status, and restrict comparisons requiring a matched 200 cd/m² condition.
 
 The full color sequence contains 59 patches:
 
 1. Eleven grayscale steps from 0 through 100 percent in 10-percent increments.
 2. RGB and CMY saturation sweeps at 25, 50, 75, and 100 percent.
-3. Twenty-four ColorChecker-style real-world colors.
+3. Twenty-four colors from an explicitly versioned ColorChecker Classic 24 reference dataset.
 
 Brightness and contrast work includes:
 
@@ -114,7 +115,7 @@ Uniformity and inspection include:
 
 ### 4.4 Pursuit-camera method
 
-Controlled pursuit captures use TestUFO Ghosting with its synchronization track and a moving-photo/MPRT pattern at 960 pixels per second, at 60 Hz and maximum native refresh where supported.
+Version 1 uses the **actual live HTTPS webpage** `https://testufo.com/ghosting` in a supported browser running on the handheld, **not** an internally rendered UFO. The only required pursuit stimulus is its Ghosting test with Pursuit Camera Sync Track enabled and **Classic UFO graphics at 960 physically mapped display pixels/second, verified at 1:1 native display pixels**; the moving-photo/MPRT pattern is not required. The lab method ID is `testufo-ghosting-web` v1; it versions **our test protocol**, not the evolving remote website. Record website URL, observation time and visible version if available, browser version, rendered fullscreen/scaling state, background, UFO spacing, graphics selection, sync-track state, site-reported FPS/refresh/speed and any warnings, and device/camera evidence. A live third-party page has no guaranteed source content hash; do not invent one. The standard matrix targets 60 Hz and maximum native refresh where supported. Before any slider plan, verify the **same browser's** native-resolution test (`https://testufo.com/resolution`), `Pixel Scale: 1:1 Display Native`, `Scale: 100.000%`, no scaling artifacts, and fullscreen resolution matching the panel. Reconfirm that 1:1 scale still holds on Ghosting; non-1:1 or unverified scale is not supported in the standard v1 method. Browser timing/VSYNC, display mode, and camera/slider validation must physically qualify each rate. A local clone is an optional, uncommitted v2 exploration. See ADR-015.
 
 Slider speed is calculated as:
 
@@ -122,7 +123,7 @@ $$
 v_{slider} = \frac{v_{pattern} \times w_{active}}{r_x}
 $$
 
-where slider speed is in millimeters per second, pattern speed is in pixels per second, active panel width is in millimeters, and horizontal resolution is in pixels.
+where slider speed is in millimeters per second, pattern speed is **verified physical panel pixels per second at 1:1 web pixel mapping** (never unconverted CSS pixels), active panel width is in millimeters, and horizontal resolution is in **physical display pixels**. Non-1:1 scaling requires a separately versioned future method rather than silently using this equation.
 
 The target exposure spans four refreshes:
 
@@ -130,7 +131,7 @@ $$
 t_{exposure} = \frac{4}{f_{refresh}}
 $$
 
-The operator captures at least five passes per pattern and refresh rate. The validator rejects broken, slanted, or inconsistent synchronization tracks. All attempts remain retained, and publication selects a representative valid result rather than the sharpest frame.
+For each required refresh rate and qualified `testufo-ghosting-web` v1 method/configuration group, the operator must obtain **at least one independently evaluated, technically `Valid` pursuit image**. There is no fixed number of physical passes; a single exposure or a valid frame from a burst in one pass can satisfy the image-count requirement. Invalid or unresolved marginal exposures never count. If no image is technically valid, that group's pursuit evidence is quantitatively incomplete; independently supportable, labeled qualitative observations may still be reported. Additional images or physical passes are required only when technical validation fails, interpretation remains ambiguous, or another defined measurement/qualification procedure justifies them; every new physical acquisition attempt requires operator authorization. The validator rejects broken, slanted, or inconsistent synchronization tracks against physically calibrated, versioned thresholds. **Rig repeatability is separately physically qualified across repeated movements** and is not inferred from the number of device images. A rig without qualified thresholds may produce only labeled qualitative observations, never quantitative cross-device claims. Technical validity is independent of displayed panel quality: one valid image can document visible ghosting/overshoot at that condition, but cannot prove ghosting's absence across all conditions or estimate repeatability/statistical variability. Select the **first technically `Valid` original in verified exposure acquisition order** within a finalized group, regardless of pass count; with several valid images choose the lowest recorded acquisition ordinal and use the lowest canonical `CaptureId` only to resolve genuinely equal ordinals (ADR-017). A sole valid original selects itself. Freeze the entire eligible candidate set, image identities/hashes, validator outcomes and corroborated camera exposure sequence. Do not substitute import/validation order, apparent blur, sharpness, or a median. If acquisition order is missing or contradictory, automatic selection is blocked until operator evidence reconciliation. Later source or validator changes produce a new derived result, not a replacement for accepted evidence. Retain original source images needed for accepted findings or an approved selection and retain compact audit of rejected attempts while discarding invalid managed bytes only after durable disposition and reference checks under ADR-012. ADR-016 records the count and rationale.
 
 ### 4.5 Real-game validation
 
@@ -176,16 +177,19 @@ Flutter is not a runtime requirement for the Linux ARM64 client.
 
 ### 5.2 Control topology
 
-The Windows host is always present during an instrumented test. The operator app invokes the lab core, which persists state and controls the device gateway. ColourSpace reads the meter and can temporarily own the client renderer through the measurement adapter. Capture and analysis consume evidence without mutating accepted raw data.
+The Windows host is always present during an instrumented test. The operator app invokes the lab core, which persists state and controls the device gateway. ColourSpace reads the meter and can temporarily own the client native renderer through the measurement adapter. During the v1 pursuit block, the operator authorizes handoff to the **actual official TestUFO webpage in a foreground handheld browser**, with native output lease relinquished and the browser observed separately. Capture and analysis consume evidence without mutating accepted raw data.
 
 ### 5.3 Rendering ownership invariant
 
-Exactly one authority may control a display client's measurement surface at a time:
+Exactly one display authority is permitted at a time:
 
-- the Lab Core for preflight, inspection, pursuit, and guided states; or
-- ColourSpace for an active measurement block.
+- Lab Core under an authenticated native render lease for native preflight/inspection;
+- ColourSpace under a transferred authenticated native render lease during an instrumented SDR measurement block; or
+- **External browser presentation** of official `https://testufo.com/ghosting` during an explicitly operator-authorized pursuit interval, with **no native lease active**.
 
-Ownership is represented by a session-bound render lease. Conflicting, expired, duplicate, out-of-order, and stale commands are rejected and logged. Every ownership transition is auditable. A disconnect or lease expiry produces a safe neutral screen.
+Only native rendering is represented by authenticated session-bound render leases. The independent browser has no lab protocol lease or native `Presented` receipt; its URL, configuration, frame-rate/refresh evidence and stop/return are observed and durably attributed separately. Native ownership must be released and verified before the browser comes foreground; external output must stop and device state be reverified before native measurement resumes. Conflicting, expired, duplicate, out-of-order, and stale native commands are rejected and logged. A native lease expiry causes a native safe blank, **not** a guarantee that an external webpage has been closed. Browser stop failure requires manual reconciliation.
+
+Only one lab session is active at a time across **all processes opening the configured canonical lab/store**; nonblocking OS ownership guards on the database and artifact root must succeed before migration or crash recovery. Within the owner, measurement, capture, analysis, and output jobs execute serially. Safety, lease expiry, cancellation, event reception, and UI responsiveness are never blocked by the work queue.
 
 ## 6. Workflow and recovery
 
@@ -202,9 +206,11 @@ A session progresses through:
 7. Awaiting Reconfiguration
 8. Complete
 
-Any active state may enter Paused, Needs Retake, Aborted, or Failed.
+A nonterminal active state may pause, abort, or fail with durable recovery and cleanup. **During normal execution**, `NeedsRetake` follows `RejectBlock` from `ValidatingBlock`, after rejection evidence and attempt audit are committed. **Interruption recovery is the explicit exception:** `Paused -> Reconfirm -> NeedsRetake` either restores an already-pending retake requirement or follows an interrupted `RunningBlock` with incomplete physical evidence **only after** its existing attempt receives a durable `Interrupted` disposition and auditable reason. In both cases preserve the exact block/attempt and predecessor identity; the next physical attempt still requires a separately authorized `CreateRetake` that creates a new linked attempt. `Reconfirm` never unconditionally returns to `Ready`: complete retained evidence may resume software-only `ValidatingBlock` work on the same attempt, unfinished reconfiguration stays pending, and `Ready` is legal only when no prior obligation would be bypassed. Accepted blocks return to `Ready`; `AwaitingReconfiguration` occurs only when a subsequent block actually needs a verified preset, timing, or controlled-state change, followed by an explicit readiness confirmation. SPEC-CORE-002 §7 defines the authoritative transition and recovery guards.
 
 A process restart reconstructs durable state but never silently resumes screen output, device control, camera capture, or measurement. The operator must reconfirm physical and device state before resuming.
+
+A previous device's `Blocked` restoration may be explicitly deferred so another device can be tested only after the previous render lease/transport ownership is released or expired and all shared instruments and capture equipment are verified safe. The previous device remains unrestored and retryable; a later reconnect requires state reconciliation and never silently resumes physical work.
 
 ### 6.2 Standard flow
 
@@ -216,26 +222,27 @@ A process restart reconstructs durable state but never silently resumes screen o
 6. Run range, resolution, refresh, stability, and adaptive-output preflight.
 7. Acquire the 200-nit operating point with bounded brightness search.
 8. Generate the ColourSpace patch configuration and block manifest.
-9. Prompt the operator at one of four manual measurement-start gates.
+9. Require one explicit operator authorization for every independently started ColourSpace measurement run, including retakes and restarts.
 10. Transfer the render lease to ColourSpace.
 11. Record client presentation acknowledgements while ColourSpace records measurements.
 12. Import, correlate, and validate both evidence streams.
-13. Accept the block or create the smallest valid retake.
-14. Continue through default, preset screening, best mode, brightness, uniformity, inspection, and pursuit work.
+13. Accept the block or request the smallest valid retake; every new physical measurement/capture attempt requires a fresh explicit operator authorization. Retake requests do not auto-start physical work.
+14. Continue through default, preset screening, best mode, brightness, and local inspection work; for pursuit explicitly release native output authority, guide the live official TestUFO browser setup, verify URL/Classic 960 speed/sync track/fullscreen/FPS-vs-refresh, and collect operator-authorized physical captures. Reverify device state and native ownership after leaving the browser.
 15. Restore captured device state and verify restoration.
 16. Generate derived metrics and publication assets from accepted immutable evidence.
 17. Close the session only when required qualification and traceability checks pass.
 
 ### 6.3 Failure behavior
 
-- Network loss pauses the active block and blanks safely.
-- A command-log or presentation-log mismatch invalidates the block.
+- Network loss pauses an active managed-renderer block and safely blanks that native surface; external TestUFO site load/network loss instead invalidates the browser pursuit interval and demands observed browser stop/manual reconciliation, not a fictional native blank receipt.
+- A managed renderer's command-log or presentation-log mismatch invalidates its block. A browser pursuit block has **no** managed presentation receipts: its separate page/browser configuration, FPS/refresh, operator, and camera sync-track evidence must validate independently.
 - Duplicate imports are idempotent when bytes match; conflicting duplicates are quarantined.
-- Device-state verification failure blocks measurement unless a documented override is accepted.
-- Sensor movement, excessive drift, mistimed patches, or display-setting changes produce a retake.
+- Device-state verification failures allow documented procedural overrides only where the resulting evidence remains technically valid; critical presentation, clock, meter, or measurement-validity gates cannot be waived into quantitative acceptance.
+- Sensor movement, excessive drift, mistimed patches, or display-setting changes produce a retake request, never an automatic new measurement or capture.
 - Beginning-to-end white drift above 3 percent or white-point drift above 1 ΔE2000 produces a retake.
-- Rejected evidence is retained with its reason.
-- A session is publishable only when every claim can resolve to accepted evidence, protocol version, software versions, equipment profile, and transformation history.
+- New physical attempts require explicit operator approval and fresh attempt IDs. Idempotent network command retransmission does not count as a physical retake. No fixed attempt-count ceiling is imposed; the operator may stop and publish an explicitly partial accepted result set.
+- Rejected attempts retain immutable identifiers, validator measurements, reasons, hashes where available, and byte-disposition audit; invalid managed camera originals may be discarded only after final rejection and reference checks. Accepted originals and valid images used in representative selection remain immutable.
+- An accepted finding can appear in an explicitly partial export when its claim resolves to valid evidence, protocol version, software versions, equipment profile, and transformation history. Incomplete session work and unresolved restoration remain visible; they do not become a fully qualified SDR evaluation.
 
 ## 7. Durable data and artifacts
 
@@ -245,8 +252,10 @@ A process restart reconstructs durable state but never silently resumes screen o
 |---|---|
 | Device | Stable hardware identity and descriptive metadata |
 | Protocol | Immutable test definition after first use |
-| Session | One complete device and mode evaluation |
+| Session | One device evaluation under a fixed test protocol and documented system baseline |
+| ModeRun | One picture-preset screening or full run, attributable within the session |
 | Block | Smallest independently runnable and retakable unit |
+| Attempt | One durable execution and disposition record; rejected camera bytes may be discarded while audit and retake links remain |
 | CapabilitySnapshot | Observed display, OS, transport, and renderer capabilities |
 | Artifact | Content-addressed evidence or generated output with provenance |
 | Finding | Computed or observed result linked to evidence |
@@ -256,7 +265,10 @@ Implementation planning terms do not appear in runtime entities, API types, stor
 
 ### 7.2 Canonical artifact layout
 
+Content-addressed binary bytes live in one global blob store; session folders contain links/manifests and session-specific provenance, not duplicate authoritative byte copies. Rejected-camera staging is temporary and may be deleted only after a durable disposition; managed deletion never touches camera-card or operator source files.
+
 ```text
+blobs/<hash-prefix>/<content-hash>
 sessions/<session-id>/
   session.json
   source/
@@ -274,7 +286,7 @@ sessions/<session-id>/
   audit/
 ```
 
-Source and accepted evidence are append-only and content-addressed. Derived material is reproducible and may be regenerated. The manifest records device and panel identification, OS and firmware, display mode, resolution, refresh, VRR, brightness, measured luminance, meter serial and correction, software versions, patch-list hash, ambient conditions, overrides, exclusions, and retake reasons.
+Retained source and accepted evidence bytes are immutable and content-addressed. Rejected camera attempts keep append-only compact audit records even if their invalid staged bytes are removed under ADR-012. Derived material is reproducible from retained accepted inputs and may be regenerated. The manifest records device and panel identification, OS and firmware, display mode, resolution, refresh, VRR, brightness, measured luminance, meter serial and correction, software versions, patch-list hash, ambient conditions, overrides, exclusions, and retake reasons.
 
 SQLite migrations are forward-only and tested against supported prior schemas. A file-system artifact is not accepted until its content hash and database record agree.
 
@@ -294,7 +306,7 @@ The protocol uses versioned JSON messages over an abstract transport. It support
 - Safe blanking.
 - Explicit session release.
 
-Each render command carries session ID, block ID, monotonic sequence number, RGB value, bit depth, geometry, refresh expectation, stabilization interval, and expiry. Each acknowledgement carries the applied surface format, active display mode, presentation timestamp, and whether presentation was synchronized to vertical refresh.
+Each **native render** command carries session ID, block ID, monotonic sequence number, RGB value, bit depth, geometry, refresh expectation, stabilization interval, and expiry. Each native acknowledgement carries the applied surface format, active display mode, presentation timestamp, and whether presentation was synchronized to vertical refresh. The external TestUFO webpage does not speak this protocol; a host-held operator gate and browser/ADB/camera evidence record its separate presentation interval.
 
 ### 8.2 Security
 
@@ -304,7 +316,7 @@ Each render command carries session ID, block ID, monotonic sequence number, RGB
 - Stale sessions and replayed commands are rejected.
 - ADB-reversed or forwarded transport is preferred; explicitly enabled local-network transport is the fallback.
 - Secrets are redacted from logs and never written into shareable reports.
-- The product has no remote account, telemetry collector, or public control endpoint.
+- The product has no remote account, telemetry collector, or public control endpoint. The official TestUFO webpage is a **deliberate third-party outbound HTTPS dependency** for v1 pursuit, disclosed before operator navigation; its own behavior is outside our control.
 
 ## 9. Android-first client
 
@@ -314,7 +326,7 @@ Each render command carries session ID, block ID, monotonic sequence number, RGB
 - Initial ABI: arm64-v8a.
 - Application ID: `com.whatobiplays.displaytesting.client`.
 - Flutter owns pairing, connection, permissions guidance, and status.
-- A native SurfaceView with EGL/OpenGL ES owns all exact measurement rendering.
+- A native SurfaceView with EGL/OpenGL ES owns exact **instrumented SDR patch** and local inspection-pattern rendering. A separate, explicitly authorized external-browser presentation interval displays the official TestUFO page for v1 Ghosting pursuit.
 - The Android client and ADB helper report physical display modes, logical and native geometry, refresh modes, color modes, orientation, density, insets, compositor-visible state, and controllable power or brightness settings.
 
 ### 9.2 Exact renderer
@@ -326,7 +338,7 @@ The renderer must:
 - Support at least 8-bit full-range RGB.
 - Synchronize state changes to vertical refresh.
 - Report the actual selected display mode and surface format.
-- Render inspection and pursuit patterns from versioned definitions.
+- Render locally owned inspection patterns from versioned definitions. Pursuit Ghosting v1 is instead displayed by the external TestUFO webpage through an operator-authorized browser interval; no native patch/pattern receipt is invented for its output.
 - Exclude navigation bars, status bars, cutouts, and overlays from the active test area.
 - Remain deterministic across orientation, lifecycle interruptions, and reconnects.
 - Enter a neutral safe state on lease loss.
@@ -341,13 +353,13 @@ Vendor restrictions are captured as capabilities. The system never reports a set
 
 ### 9.4 200-nit acquisition
 
-The operator starts a ColourSpace luminance reading while the system performs a bounded search over brightness settings. The search stops when white measures from 196 through 204 cd/m² or when the display's maximum is confirmed below target. Every attempted setting, reading, wait interval, and observed device state is retained.
+The operator starts a ColourSpace luminance reading while the system performs a bounded search over brightness settings. Stop when a stable setting reaches 196–204 cd/m², or when all bounded feasible settings are exhausted; choose the closest verified stable setting if none falls in range. Record each attempted setting, reading, wait interval, and observed device state as compact audit evidence, not necessarily a retained binary artifact. Always preserve the actual operating luminance and out-of-tolerance label when applicable.
 
 ### 9.5 ColourSpace integration dependency
 
 The exact network adapter must be implemented from Light Illusion's customer-only Integration Protocol documentation supplied by the repository owner. Until that specification is available, the codebase may include the adapter interface, simulator, fixtures, generated configuration, watched-folder import, and validation logic, but must not invent undocumented wire behavior.
 
-ColourSpace DPS remains the version-1 measurement engine. Four explicit operator gates start the required measurement blocks. The architecture permits a later engine to remove those gates without changing session, client, evidence, or analysis contracts.
+ColourSpace DPS remains the version-1 measurement engine. Require a durable operator-start authorization per independent measurement run; protocol variation and retakes determine the count. Pattern-generator control, engine measurement initiation, and result ingestion are separately qualified capabilities. Simulated operation, package preparation, and supported file import remain available without the owner-supplied private integration protocol; unverified real network behavior is blocked.
 
 ## 10. Capture automation
 
@@ -368,9 +380,9 @@ The operator remains responsible for positioning the handheld and camera, progra
 
 ### 10.3 Image integrity
 
-Camera originals remain immutable. Processing uses a recorded fixed demosaic and color pipeline. It must not apply sharpening, denoising, motion deblurring, generative reconstruction, or selective cleanup to the panel area. Compared devices use identical crop, scale, exposure-normalization, and export policies.
+Camera originals that support accepted analysis remain unchanged and immutable; temporary invalid camera candidates are eligible for audited removal only under ADR-012, without modifying operator source folders. Processing uses a recorded fixed demosaic and color pipeline. It must not apply sharpening, denoising, motion deblurring, generative reconstruction, or selective cleanup to the panel area. Compared devices use identical crop, scale, exposure-normalization, and export policies.
 
-Automated pursuit validation must report its confidence and rejection reason and must retain human-review overlays. Marginal captures require operator acceptance or retake rather than silent selection.
+Automated pursuit validation must report confidence, the physically calibrated method/threshold versions, and rejection reasons. Preserve review overlays supporting accepted results; invalid candidate overlays may be disposed with invalid image bytes after retaining a compact rejection audit. Marginal captures require operator acceptance or retake rather than silent selection, and an operator decision cannot turn an unqualified capture method into a quantitative one.
 
 ## 11. Analysis and publishing
 
@@ -380,7 +392,8 @@ The analysis service computes:
 
 - xyY, correlated color temperature, and Δuv.
 - White-point, grayscale, and color ΔE2000.
-- Gamma tracking against 2.2.
+- Primary sRGB/D65 accuracy against the sRGB transfer function using CIE 1931 2° and ΔE2000, with explicit ColorChecker Classic 24 references.
+- Gamma tracking against 2.2 as a separate metric, never the reference for primary sRGB accuracy.
 - sRGB and DCI-P3 coverage and volume as separate results.
 - Brightness-slider response, minimum and maximum luminance.
 - Sequential contrast.
@@ -395,20 +408,20 @@ An OLED black reading below the meter floor is reported as below measurement thr
 
 | Measurement | Excellent | Good | Weak |
 |---|---:|---:|---:|
-| Average ΔE2000 | ≤ 1.5 | 1.5–3.0 | > 3.0 |
-| Maximum ΔE2000 | ≤ 3 | 3–5 | > 5 |
-| sRGB coverage | ≥ 99% | 95–99% | < 95% |
-| White-point error from D65 | ≤ 2 ΔE | 2–4 ΔE | > 4 ΔE |
-| Maximum luminance deviation | ≤ 10% | 10–20% | > 20% |
-| Maximum uniformity color error | ≤ 2 ΔE | 2–4 ΔE | > 4 ΔE |
-| LCD sequential contrast | ≥ 1500:1 | 1000–1500:1 | < 1000:1 |
-| Minimum white luminance | ≤ 5 nits | 5–10 nits | > 10 nits |
+| Average ΔE2000 | ≤ 1.5 | >1.5 to ≤3.0 | > 3.0 |
+| Maximum ΔE2000 | ≤ 3 | >3 to ≤5 | > 5 |
+| sRGB coverage | ≥ 99% | ≥95% to <99% | < 95% |
+| White-point error from D65 | ≤ 2 ΔE | >2 to ≤4 ΔE | > 4 ΔE |
+| Maximum luminance deviation | ≤ 10% | >10% to ≤20% | > 20% |
+| Maximum uniformity color error | ≤ 2 ΔE | >2 to ≤4 ΔE | > 4 ΔE |
+| LCD sequential contrast | ≥ 1500:1 | ≥1000:1 to <1500:1 | < 1000:1 |
+| Minimum white luminance | ≤ 5 nits | >5 to ≤10 nits | > 10 nits |
 
 These are WhatObiPlays editorial classifications, not an industry certification. Maximum brightness is reported contextually with reflections and intended use. The system does not calculate a combined screen score.
 
 ### 11.3 Outputs
 
-A completed SDR session can produce:
+A fully qualified SDR session can produce the complete output set below. Incomplete sessions may export accepted results as explicitly partial bundles, omitting unsupported axes and identifying missing blocks, caveats, and restoration state:
 
 - Human-readable HTML and PDF reports.
 - Machine-readable JSON and CSV.
@@ -497,7 +510,7 @@ Deliverables:
 3. ColourSpace DPS configuration, import, correlation, fixtures, and test double.
 4. Device gateway and preflight contracts.
 5. Validation, drift, retake, override, and publishability rules.
-6. Windows operator workflow for the four manual gates.
+6. Windows operator workflow for variable per-measurement-run manual gates.
 7. Simulator qualification with injected disconnect, restart, duplication, drift, and mismatch failures.
 
 Physical handheld qualification remains blocked until the Android client is available.
@@ -514,8 +527,8 @@ Deliverables:
 4. Snapshot, apply, verify, override, and restore workflow.
 5. Guided 200-nit acquisition.
 6. ColourSpace network ownership integration after the customer protocol is supplied.
-7. Inspection and pursuit patterns.
-8. Physical qualification on one LCD and one OLED, covering native-landscape and native-portrait panels and interruption scenarios.
+7. Local inspection patterns and an authorized, separately qualified handoff to the official TestUFO Ghosting webpage (not a locally rendered pursuit pattern).
+8. Android device and instrumented SDR qualification on one LCD and one OLED, covering native-landscape and native-portrait panels and interruption scenarios. Physical pursuit-camera qualification is part of PHASE-003.
 
 ### 13.4 PHASE-003 — Pursuit and Inspection Capture
 
@@ -528,9 +541,9 @@ Deliverables:
 3. Pursuit plan and exposure calculator.
 4. Guided camera and slider capture workflow.
 5. Static inspection shot plans.
-6. Sync-track validation and retake logic.
+6. Sync-track validation and operator-authorized retake logic, requiring at least **one technically valid** official Ghosting-pattern image per refresh-rate/qualified-method group with no fixed number of passes; rig repeatability is physically qualified separately (ADR-016).
 7. Deterministic ingest and image processing.
-8. Physical qualification across 60 Hz and at least one higher refresh rate.
+8. Physical pursuit-camera qualification using the actual official TestUFO Ghosting website in a verified handheld browser at 60 Hz and at least one higher refresh rate, completing integrated SDR capture qualification only after browser/VSYNC and rig evidence pass.
 
 ### 13.5 PHASE-004 — Analysis and Publishing
 
@@ -649,15 +662,15 @@ Each implementation increment must include applicable:
 
 ### 15.2 Physical qualification
 
-Physical qualification records device, panel orientation, OS and firmware, meter serial and correction, ColourSpace version, renderer version, protocol hash, equipment profile, environment, operator, raw evidence hashes, and all deviations.
+Physical qualification records device, panel orientation, OS and firmware, meter serial and correction, ColourSpace version, native renderer version where applicable, protocol hash, equipment profile, environment, operator, raw evidence hashes, and all deviations. External pursuit additionally records TestUFO URL, observable site version if available (otherwise unknown), browser/version, selected settings, page-displayed FPS/refresh/speed/warnings, scaling/fullscreen, device mode observations, and independent photo/rig synchronization; no remote source-code hash or native receipt is invented.
 
-The Android qualification matrix contains one LCD and one OLED and collectively covers native landscape and native portrait. The full SDR flow includes default and best modes, brightness, uniformity, inspection, pursuit, disconnect, restart, and interruption recovery.
+The Android qualification matrix contains one LCD and one OLED and collectively covers native landscape and native portrait. PHASE-002 qualifies instrumented SDR work, default and best picture presets, brightness, uniformity, inspection-pattern rendering, disconnect, restart, and interruption recovery. PHASE-003 adds **live official TestUFO browser** and physical pursuit-camera qualification to complete the integrated SDR capture flow.
 
 Capture qualification covers slider-speed repeatability, sync-track validity, exposure planning, and deterministic processing. Later clients and HDR use their own matrices.
 
 ### 15.3 Publishability gate
 
-A result is publishable only when:
+A **fully qualified SDR evaluation** is publishable only when:
 
 1. Required blocks are accepted.
 2. Required source evidence is present and hash-verified.
@@ -667,6 +680,8 @@ A result is publishable only when:
 6. Every generated claim links to evidence and calculation provenance.
 7. Cross-device comparisons pass compatibility checks.
 8. The measurement lies above the supported uncertainty floor for the stated claim.
+
+An **explicitly partial report** may be exported without satisfying every full-evaluation requirement, but each included metric must independently pass technical validity, retained-evidence integrity, and method/uncertainty checks. Partial exports identify absent blocks, affected axes, unresolved cleanup, and restrictions; they cannot claim full SDR qualification. Metric-level comparisons are permitted only on individually compatible axes.
 
 ## 16. Key decisions and rejected alternatives
 

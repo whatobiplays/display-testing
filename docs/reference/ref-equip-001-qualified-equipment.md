@@ -3,7 +3,7 @@
 **Document ID:** REF-EQUIP-001  
 **Status:** Ready for Implementation  
 **Owner:** Daniel  
-**Last Updated:** 2026-09-07  
+**Last Updated:** 2026-11-09  
 **Depends On:** DESIGN-001  
 **Supersedes:** None  
 **Superseded By:** None
@@ -20,6 +20,7 @@ Define the canonical qualified equipment used by specifications, tests, and repo
 4. Slider: NEEWER ER1-80, 31.5-inch motorized rail.
 5. Camera capture: mechanical shutter, manual exposure/focus/white balance, IBIS/OIS disabled for pursuit, RAW+JPEG, approximately f/5.6–f/8.
 6. Slider control: supported app/remote operation with calibrated constant-speed region; no BLE reverse engineering.
+7. Physical qualification requirements: speed/constant-velocity repeatability, pursuit slope/alignment, synchronization track continuity, and actual-versus-planned exposure must have measured distributions, explicit uncertainty, tolerances, and independent golden-capture evidence. Merely naming the camera and slider does not establish qualification.
 
 ## 3. Normalization Rules
 
@@ -31,7 +32,7 @@ Changing meter, correction policy, camera processing, slider calibration, or len
 
 ## 5. Validation Rules
 
-Meter correction and operating floor must be recorded. Slider calibration must prove repeatability. Camera settings and EXIF must match the shot plan.
+Meter correction and operating floor must be recorded. Slider and camera calibration must physically establish speed, timing, synchronization, and repeatability tolerances before quantitative comparison claims. Camera settings and EXIF must match the shot plan. A method without calibrated thresholds is qualitative-only.
 
 ## 6. Change Process
 

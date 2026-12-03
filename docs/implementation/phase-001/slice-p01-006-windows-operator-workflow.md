@@ -3,14 +3,14 @@
 **Document ID:** SLICE-P01-006  
 **Status:** Ready for Implementation  
 **Owner:** Daniel  
-**Last Updated:** 2026-09-07  
+**Last Updated:** 2026-11-09  
 **Depends On:** PHASE-001, SPEC-CORE-001, SPEC-CORE-002, CONV-FLUTTER-001  
 **Supersedes:** None  
 **Superseded By:** None
 
 ## 1. Outcome
 
-The Windows Flutter app guides a full simulated SDR session, four operator gates, evidence status, retakes, and restart confirmation.
+The Windows Flutter app guides a full simulated SDR session, dynamically determined per-engine-run operator gates, evidence status, retakes, independent cleanup status, and restart confirmation.
 
 ## 2. Parent Delivery
 

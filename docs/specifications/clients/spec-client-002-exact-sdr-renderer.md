@@ -3,14 +3,14 @@
 **Document ID:** SPEC-CLIENT-002  
 **Status:** Ready for Implementation  
 **Owner:** Daniel  
-**Last Updated:** 2026-09-07  
+**Last Updated:** 2026-11-09  
 **Depends On:** SPEC-CLIENT-001, SPEC-X-005, REF-PATTERN-001, PHASE-002  
 **Supersedes:** None  
 **Superseded By:** None
 
 ## 1. Purpose
 
-Define deterministic SDR patch and pattern presentation independent of UI frameworks.
+Define deterministic SDR patch and **local inspection-pattern** presentation independent of UI frameworks. The v1 Ghosting pursuit test is an external webpage and does not pass through this renderer.
 
 ## 2. Responsibilities
 
@@ -19,7 +19,7 @@ Define deterministic SDR patch and pattern presentation independent of UI framew
 - Synchronize changes to vertical refresh
 - Report surface format, physical mode, geometry, timestamp, and synchronization result
 - Exclude system UI and overlays from active geometry
-- Render versioned inspection and pursuit patterns
+- Render versioned **locally owned inspection patterns**; the live TestUFO pursuit stimulus in v1 is rendered by the foreground browser, outside this native renderer
 
 ## 3. Non-Responsibilities
 
@@ -38,7 +38,7 @@ Android uses SurfaceView/EGL/OpenGL ES first. Windows and Linux use SDL3/native 
 - `Renderer::present(RenderRequest) -> Result<PresentationReceipt, RenderError>`
 - `Renderer::blank(NeutralCode) -> Result<PresentationReceipt, RenderError>`
 - `Renderer::release(LeaseId) -> Result<(), RenderError>`
-- `RenderRequest = Patch(PatchFrame) | Pattern(PatternFrame)`
+- `RenderRequest = Patch(PatchFrame) | Pattern(PatternFrame)` (`PatternFrame` is only for locally implemented inspection patterns; it is not a TestUFO clone)
 
 ## 6. Data and State Model
 
@@ -51,7 +51,7 @@ Android uses SurfaceView/EGL/OpenGL ES first. Windows and Linux use SDL3/native 
 
 - Validate lease and request, resolve geometry, queue frame, present on vsync, capture platform timestamp, then acknowledge
 - Mode or surface recreation invalidates the active block until reconfirmed
-- Blank on expiry, disconnect, backgrounding, overlay detection, or renderer error
+- Blank on expiry, disconnect, unexpected backgrounding, overlay detection, or renderer error. A **preauthorized external-page handoff** first blanks/releases the native lease and records external browser ownership through the host coordinator; browser output is not governed by `Renderer::present` or a native `Presented` receipt
 
 ## 8. Persistence
 
@@ -78,7 +78,7 @@ Measurement surface accepts commands only through an authenticated active lease.
 
 ## 13. Performance Requirements
 
-- No heap allocation on steady-state render loop after pattern preparation
+- No heap allocation on steady-state native render loop after pattern preparation; no native-render-loop guarantee is asserted for a third-party browser
 - Patch presentation jitter remains within one refresh interval
 - Patterns sustain native refresh without dropped-frame evidence
 
@@ -89,14 +89,17 @@ Measurement surface accepts commands only through an authenticated active lease.
 - Lifecycle and mode-change tests
 - Platform screenshot checks for geometry only
 - Physical color/presentation qualification
+- External Ghosting presentation never masquerades as local `PatternFrame` or native-vsync receipt; tests prove the native lease is released before browser use
 
 ## 15. Out of Scope
 
 - Measurement calculations
 - Screenshot-based claims about emitted light
 - Temporal response-time measurement
+- Local reproduction, packaging or redistribution of TestUFO in v1
 
 ## 16. References
 
 - [REF-PATTERN-001](../../reference/ref-pattern-001-pattern-catalog.md)
 - [SPEC-CLIENT-001](spec-client-001-device-control-and-rendering-protocol.md)
+- [ADR-015](../../adr/adr-015-official-testufo-webpage-for-v1-ghosting.md)

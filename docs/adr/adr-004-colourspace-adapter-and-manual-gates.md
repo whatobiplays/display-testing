@@ -1,12 +1,14 @@
 # ColourSpace Adapter and Manual Gates
 
+> **Historical decision only.** ADR-011 supersedes the fixed four-gate policy. The active requirement is one durable authorization per independently started measurement run, with the count determined by actual protocol work, retakes and restarts.
+
 **Document ID:** ADR-004  
-**Status:** Complete  
+**Status:** Deprecated  
 **Owner:** Daniel  
-**Last Updated:** 2026-09-07  
+**Last Updated:** 2026-11-09  
 **Depends On:** ARCH-001, DESIGN-001  
 **Supersedes:** None  
-**Superseded By:** None
+**Superseded By:** ADR-011
 
 ## 1. Context
 
@@ -56,3 +58,4 @@ This captures reliable automation without making the measurement path depend on 
 
 - [ARCH-001](../architecture/architecture-overview.md)
 - [DESIGN-001](../superpowers/specs/2026-09-02-display-testing-automation-toolchain-design.md)
+- [ADR-011 (superseding)](adr-011-dynamic-colourspace-operator-gates.md)

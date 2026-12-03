@@ -3,8 +3,8 @@
 **Document ID:** REF-HDR-001  
 **Status:** Ready for Implementation  
 **Owner:** Daniel  
-**Last Updated:** 2026-09-07  
-**Depends On:** ADR-007, SPEC-HDR-001  
+**Last Updated:** 2026-11-09  
+**Depends On:** ADR-007, DESIGN-001  
 **Supersedes:** None  
 **Superseded By:** None
 

@@ -3,7 +3,7 @@
 **Document ID:** PHASE-004  
 **Status:** Ready for Implementation  
 **Owner:** Daniel  
-**Last Updated:** 2026-09-07  
+**Last Updated:** 2026-11-09  
 **Depends On:** PHASE-003  
 **Supersedes:** None  
 **Superseded By:** None
@@ -81,7 +81,8 @@ Use test-first unit, contract, migration, fault-injection, deterministic snapsho
 - [ ] All outputs regenerate deterministically
 - [ ] Coverage and volume remain separate
 - [ ] OLED floor handling never emits zero-nit or infinite-contrast claims
-- [ ] Comparison compatibility blocks invalid pairings
+- [ ] Per-metric compatibility allows independently compatible axes while withholding invalid pairings
+- [ ] Partial reports retain only supported accepted claims, clearly identify missing blocks and unresolved restoration, and never claim full SDR qualification
 - [ ] Super Metroid unpowered Wrecked Ship is in the canonical retro scene registry
 
 ## 13. Readiness

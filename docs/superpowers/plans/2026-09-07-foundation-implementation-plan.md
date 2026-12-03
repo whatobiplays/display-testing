@@ -19,10 +19,10 @@
 5. Rust is the authoritative domain/runtime layer; Flutter owns presentation only.
 6. Exact measurement rendering is excluded from Foundation and must not be drawn by Flutter.
 7. Runtime APIs, types, database tables, wire messages, file formats, and artifact paths must not contain delivery-planning terminology.
-8. Source and accepted evidence are immutable; derived data is reproducible.
+8. Accepted and analysis-required retained source evidence is immutable; rejected camera candidates may have their unusable bytes removed only under ADR-012 while their rejection audit stays durable. Derived data is reproducible.
 9. Restart reconstructs state but never silently resumes physical output or external work.
-10. No cloud service, accounts, analytics, automatic upload, public listener, undocumented ColourSpace behavior, slider BLE reverse engineering, or undocumented camera automation.
-11. Physical display qualification is `NOT RUN` in Foundation and cannot be represented as passing.
+10. No project-operated cloud service, accounts, analytics, automatic upload, public listener, undocumented ColourSpace behavior, slider BLE reverse engineering, or undocumented camera automation. V1 pursuit later uses the third-party *live* official `https://testufo.com/ghosting` page as an explicit outbound HTTPS dependency; no clone or offline fallback is promised.
+11. Physical display qualification is `NOT RUN` in Foundation and cannot be represented as passing. The external browser handoff and physical pursuit qualification belong to later phases, not this Foundation implementation.
 12. Follow CONV-RUST-001, CONV-FLUTTER-001, CONV-TEST-001, CONV-DATA-001, and CONV-DOC-001.
 13. Preserve the GPL-3.0 license and commit Cargo and Flutter lockfiles.
 14. Use the generator-selected Android Gradle Plugin compatible with Flutter 3.47.2; do not independently upgrade AGP during bootstrap.
@@ -53,7 +53,8 @@
 │   ├── simulator/
 │   └── store/
 ├── packages/
-│   └── lab_bridge/
+│   ├── lab_bridge/
+│   └── client_models/
 ├── tools/
 │   └── doclint/
 └── docs/
@@ -69,7 +70,8 @@
 | `crates/simulator` | Deterministic clock/IDs, fake client, fake measurement engine, scenarios |
 | `crates/lab-cli` | Headless scenario and diagnostic entrypoint |
 | `crates/bridge` | Narrow flutter_rust_bridge API over application services |
-| `packages/lab_bridge` | Generated Dart bindings and presentation-facing DTO wrappers |
+| `packages/lab_bridge` | Windows-host-only generated bindings and operator-facing DTO wrappers |
+| `packages/client_models` | Android-scoped status, pairing, and future device-control models without host-runtime FFI |
 | `apps/operator_app` | Windows operator shell |
 | `apps/android_client` | Android setup/pairing/status shell |
 | `tools/doclint` | Governed-document validation |
@@ -83,10 +85,11 @@ protocol ← core ← simulator ← lab-cli
     └──── store
              ↑
            bridge ← lab_bridge ← operator_app
-                              └← android_client
+
+client_models ← android_client
 ```
 
-`protocol` has no dependency on store, core, Flutter, or platform APIs. `store` depends on protocol IDs/versions but not core services. `core` depends on protocol and repository traits; its tests may use the store crate as a dev dependency. `bridge` is the only Rust crate visible to Dart.
+`protocol` has no dependency on store, core, Flutter, or platform APIs. `store` depends on protocol IDs/versions but not core services. `core` depends on protocol and repository traits; its tests may use the store crate as a dev dependency. The generated `bridge`/`lab_bridge` boundary is Windows-host-only. `android_client` consumes `client_models` without importing `lab_bridge` or initializing `LabRuntime`.
 
 ---
 
@@ -171,13 +174,14 @@ use tempfile::tempdir;
 #[test]
 fn rejects_duplicate_document_ids_and_unresolved_ready_prompts() {
     let root = tempdir().unwrap();
+    fs::create_dir(root.path().join("specifications")).unwrap();
     fs::write(
-        root.path().join("a.md"),
+        root.path().join("specifications/a.md"),
         "# A\n\n**Document ID:** SPEC-X-001  \n**Status:** Ready for Implementation  \n**Owner:** Daniel  \n**Last Updated:** 2026-09-07  \n**Depends On:** None  \n**Supersedes:** None  \n**Superseded By:** None\n",
     ).unwrap();
     fs::write(
-        root.path().join("b.md"),
-        "# [Name]\n\n**Document ID:** SPEC-X-001  \n**Status:** Ready for Implementation  \n**Owner:** Daniel  \n**Last Updated:** 2026-09-07  \n**Depends On:** None  \n**Supersedes:** None  \n**Superseded By:** None\n",
+        root.path().join("specifications/b.md"),
+        "# [Subsystem Name]\n\n**Document ID:** SPEC-X-001  \n**Status:** Ready for Implementation  \n**Owner:** Daniel  \n**Last Updated:** 2026-09-07  \n**Depends On:** None  \n**Supersedes:** None  \n**Superseded By:** None\n",
     ).unwrap();
 
     let violations = display_testing_doclint::validate_tree(root.path()).unwrap_err();
@@ -195,6 +199,8 @@ cargo test -p display-testing-doclint --test governance
 ```
 
 Expected: compilation fails because `validate_tree` and `Violation` do not exist.
+
+Add failing regression cases for governed-document dependency references: a missing dependency ID, duplicate ID, self dependency, a two-document cycle (`REF-OUTPUT-001`/`SPEC-ANALYSIS-003`), a longer cycle, and a valid acyclic graph. Fixture files must live under the governed documentation subdirectories; root-level temporary Markdown files are not governed. Placeholder fixtures must use a pattern actually recognized by the prompt detector.
 
 - [ ] **Step 3: Implement the validator**
 
@@ -235,12 +241,12 @@ pub fn validate_tree(root: &Path)
     -> Result<ValidationReport, Vec<Violation>>
 {
     let metadata_re = Regex::new(
-        r"(?m)^\\*\\*(Document ID|Status|Owner|Last Updated|Depends On|Supersedes|Superseded By):\\*\\*\\s*(.+?)\\s*$",
+        r"(?m)^\*\*(Document ID|Status|Owner|Last Updated|Depends On|Supersedes|Superseded By):\*\*\s*(.+?)\s*$",
     ).expect("static metadata regex");
-    let link_re = Regex::new(r"\\[[^]\\n]+\\]\\(([^)]+)\\)")
+    let link_re = Regex::new(r"\[[^\]\r\n]+\]\(([^)]+)\)")
         .expect("static link regex");
     let prompt_re = Regex::new(
-        r"\\[(?:Delivery Name|Subsystem Name|Implementation Slice Name|Task Name|Decision Title|Convention Name|Reference Name|NNN|YYYY-MM-DD|Document IDs)[^]]*\\]",
+        r"\[(?:Delivery Name|Subsystem Name|Implementation Slice Name|Task Name|Decision Title|Convention Name|Reference Name|NNN|YYYY-MM-DD|Document IDs)[^\]]*\]", 
     ).expect("static prompt regex");
     let unfinished = [
         ["TO", "DO"].concat(),
@@ -416,6 +422,14 @@ pub fn validate_tree(root: &Path)
         }),
     }
 
+    // Before reporting: collect each governed document's Depends On metadata,
+    // expand supported inclusive ID ranges, resolve each named document ID,
+    // reject missing, ambiguous, or self-referential targets, and run a
+    // cycle check over the directed dependency graph. Emit deterministic
+    // MISSING_DEPENDENCY and DEPENDENCY_CYCLE violations with document paths.
+    // Apply the governing architecture's authority-order constraints.
+    // This implementation step is required; the snippet is not a complete validator.
+
     violations.sort_by(|left, right| {
         (&left.path, left.code, &left.message)
             .cmp(&(&right.path, right.code, &right.message))
@@ -496,6 +510,7 @@ git commit -m "build: establish governed repository foundation"
 - Create: `crates/protocol/src/lease.rs`
 - Create: `crates/protocol/src/auth.rs`
 - Create: `crates/protocol/tests/canonical_json.rs`
+- Create: `crates/protocol/tests/clock_domain_roundtrip.rs`
 - Create: `crates/protocol/tests/lease_ordering.rs`
 - Create: `crates/protocol/tests/fixtures/render_patch_v1.json`
 
@@ -516,6 +531,7 @@ Write a test that deserializes `render_patch_v1.json`, serializes it through `to
   "message_id":"00000000-0000-0000-0000-000000000001",
   "session_id":"00000000-0000-0000-0000-000000000002",
   "correlation_id":"00000000-0000-0000-0000-000000000003",
+  "sender_clock_domain":"host",
   "sent_at_monotonic_ns":1000000,
   "body":{
     "type":"render_patch",
@@ -526,7 +542,7 @@ Write a test that deserializes `render_patch_v1.json`, serializes it through `to
     "geometry":{"x_num":1,"x_den":4,"y_num":1,"y_den":4,"width_num":1,"width_den":2,"height_num":1,"height_den":2},
     "expected_mode":{"width_px":1920,"height_px":1080,"refresh_num":60,"refresh_den":1},
     "stabilization_ms":500,
-    "expires_at_monotonic_ns":3000000
+    "valid_for_ms":3000
   }
 }
 ```
@@ -552,12 +568,20 @@ pub struct ProtocolVersion {
     pub minor: u16,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ClockDomain {
+    Host,
+    Device,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Envelope<T> {
     pub protocol: ProtocolVersion,
     pub message_id: MessageId,
     pub session_id: Option<SessionId>,
     pub correlation_id: Option<CorrelationId>,
+    pub sender_clock_domain: ClockDomain,
     pub sent_at_monotonic_ns: u64,
     pub body: T,
 }
@@ -583,7 +607,7 @@ pub enum ClientEvent {
 }
 ```
 
-Represent refresh as an integer rational and color as integer codes with explicit bit depth/range/encoding. Reject zero denominators, channel codes outside the declared bit depth, zero lease TTL, and expiry not later than send time.
+Represent refresh as an integer rational and color as integer codes with explicit bit depth/range/encoding. Reject zero denominators, channel codes outside the declared bit depth, zero lease TTL, and command validity shorter than stabilization. Enforce TTL and validity on the receiver's local monotonic clock; host and device monotonic timestamps are not directly comparable. Preserve `sender_clock_domain` in canonical JSON roundtrips (fixture value `host`), reject unknown/missing domains, and do not correlate sender timestamps with receiver clocks without separately recorded offset and uncertainty.
 
 Canonical JSON must recursively sort object keys, preserve array order, emit no insignificant whitespace, and reject non-integer numeric fields in wire structures.
 
@@ -595,7 +619,7 @@ Write tests for:
 2. identical duplicate sequence/body is idempotent;
 3. duplicate sequence with different body is rejected;
 4. lower sequence is replay;
-5. expired lease rejects and requests safe blank;
+5. receiver-local TTL expiry rejects and requests safe blank regardless of the sender clock epoch;
 6. wrong session or owner rejects;
 7. ownership transfer increments lease epoch and resets sequence only under the new epoch.
 
@@ -667,15 +691,17 @@ git commit -m "feat: define versioned display client protocol"
 - Create: `crates/store/src/migration.rs`
 - Create: `crates/store/src/artifact.rs`
 - Create: `crates/store/src/path.rs`
+- Create: `crates/store/src/lab_ownership.rs`
 - Create: `crates/store/migrations/0001_initial.sql`
 - Create: `crates/store/tests/migrations.rs`
+- Create: `crates/store/tests/exclusive_open.rs`
 - Create: `crates/store/tests/artifact_acceptance.rs`
 - Create: `crates/store/tests/artifact_recovery.rs`
 
 **Interfaces:**
 
 - Consumes: typed IDs and versions from `display-testing-protocol`.
-- Produces: `Store::open`, `Store::transaction`, `ArtifactRepository::stage/accept/verify/recover`, schema version 1.
+- Produces: guarded `Store::open(StoreConfig) -> OwnedStore` (retaining OS-backed `LabOwnershipGuard`), `Store::transaction`, `ArtifactRepository::stage/accept/verify/recover`, schema version 1.
 
 - [ ] **Step 1: Write failing migration and schema tests**
 
@@ -686,6 +712,7 @@ schema_migration
 protocol
 device
 session
+mode_run
 block
 command_receipt
 capability_snapshot
@@ -708,11 +735,13 @@ Expected: failure because the store crate/schema do not exist.
 
 - [ ] **Step 3: Implement Store opening and migration 0001**
 
-`Store::open` must create parent directories, open SQLite, enable foreign keys, WAL, and a 5-second busy timeout, apply each embedded migration in one transaction, and reject a database newer than the binary.
+`Store::open` must first safely create/canonicalize the configured database parent and artifact-root identities, acquire nonblocking OS-backed exclusive locks on **both** (deterministic lock order, no stale-PID breaking), and retain the lock handles in the returned owned `Store`. If either lock is live, return typed `LabAlreadyOpen` without opening/migrating the database or replaying recovery; release a partially acquired guard. Only after ownership succeeds, open SQLite, enable foreign keys/WAL/5-second busy timeout, apply each embedded migration in one transaction, and reject a database newer than the binary. All production callers, including temporary Store tests and the later GUI/CLI, must use this guarded entrypoint; there is no unguarded migration-capable public opener.
 
-The initial schema must include primary keys, foreign keys, immutable protocol content hash/version, session revision/state, block attempt/rejected-parent relation, idempotent command receipt, artifact hash/class/path/size, evidence links, findings, override reason/actor, and append-only domain events. Add indexes for session state, block/session, artifact hash, and event/session sequence.
+The initial schema must include primary keys, foreign keys, immutable protocol content hash/version, session revision/state, mode-run identity and picture-preset attribution, block attempt/rejected-parent relation, idempotent command receipt, artifact blob hash/size/storage locator, session-scoped evidence-link identities, roles, acceptance outcomes, and context, findings, override reason/actor, and append-only domain events. Add indexes for session state, block/session, artifact hash, and event/session sequence.
 
-- [ ] **Step 4: Write failing artifact acceptance and crash-recovery tests**
+- [ ] **Step 4: Write failing cross-process ownership and artifact acceptance/crash-recovery tests**
+
+Use two **actual processes** for `Store::open` with same database, same artifact root, alias paths, first-open races, CLI-compatible roots, clean exit and simulated OS termination. Assert the second opener fails as `LabAlreadyOpen` before migrations or recovery, including same DB with different artifact root and same artifact root with different DB; an orphan lock pathname alone does not permanently block the next opener. Include these tests before artifact tests.
 
 Cover:
 
@@ -723,19 +752,21 @@ Cover:
 5. cancellation before rename removes staging;
 6. injected failure after rename but before database commit is repaired on reopen;
 7. missing accepted bytes and hash mismatch produce integrity failures;
-8. derived artifacts record generator/version, ordered input hashes, and parameter hash.
+8. derived artifacts record generator/version, ordered input hashes, and parameter hash;
+9. identical source bytes in distinct sessions reference one content identity without merging their separate evidence-link metadata;
+10. rejected camera candidate disposition is auditable without retaining original bytes, and no shared, accepted, pending-review, or golden-source bytes are ever pruned by a rejection (future capture-path integration, schema must not preclude it).
 
 - [ ] **Step 5: Implement the artifact repository**
 
 Implement:
 
 ```rust
-pub enum ArtifactClass {
+pub enum EvidenceRole {
     Source,
     Accepted,
     Derived,
     Audit,
-}
+} // Contextual role on EvidenceLink, not intrinsic to a content-addressed byte blob.
 
 pub struct StagedArtifact {
     pub staging_path: PathBuf,
@@ -746,7 +777,6 @@ pub struct StagedArtifact {
 pub trait ArtifactRepository {
     fn stage<R: std::io::Read>(
         &self,
-        class: ArtifactClass,
         reader: R,
     ) -> Result<StagedArtifact, ArtifactError>;
 
@@ -761,7 +791,7 @@ pub trait ArtifactRepository {
 }
 ```
 
-Use a staging directory under the configured artifact root, flush and sync staged bytes, atomically rename to a hash-derived relative destination, then commit metadata. Recovery must reconcile only known staging/receipt states and never delete an unknown user file.
+Use a staging directory under the configured artifact root, flush and sync staged bytes, atomically rename to a global blob hash-derived relative destination, then commit metadata and contextual `EvidenceLink` role. Never encode an evidence role into the blob's content identity. Recovery must reconcile only known staging/receipt states and never delete an unknown user file; later rejected-capture disposal must be guarded by a durable disposition and no-live-reference check, and never touch operator source directories.
 
 - [ ] **Step 6: Run store verification**
 
@@ -798,6 +828,9 @@ git commit -m "feat: add durable state and artifact storage"
 - Create: `crates/core/tests/state_matrix.rs`
 - Create: `crates/core/tests/command_idempotency.rs`
 - Create: `crates/core/tests/restart_reconfirmation.rs`
+- Create: `crates/core/tests/global_job_serialization.rs`
+- Create: `crates/core/tests/cross_process_lab_ownership.rs`
+- Create: `crates/core/tests/restoration_after_terminal.rs`
 
 **Interfaces:**
 
@@ -814,14 +847,15 @@ Preflight --MarkReady--> Ready
 Ready --OpenOperatorGate--> AwaitingOperator
 AwaitingOperator --StartBlock--> RunningBlock
 RunningBlock --ValidateBlock--> ValidatingBlock
-ValidatingBlock --AcceptBlock--> AwaitingReconfiguration
+ValidatingBlock --AcceptBlock--> Ready
 ValidatingBlock --RejectBlock--> NeedsRetake
-NeedsRetake --CreateRetake--> Ready
-AwaitingReconfiguration --MarkReady--> Ready
+NeedsRetake --CreateRetake--> Ready  # distinct operator authorization; not an automatic physical retake
+Ready --RequestReconfiguration--> AwaitingReconfiguration   # only when next block needs changed device state
+AwaitingReconfiguration --MarkReady--> Ready                 # verified observed state
 Ready --Complete--> Complete
 ```
 
-`Pause` is legal from nonterminal active states. `Abort` and `Fail` are legal from nonterminal states. `Reconfirm` is legal only from `Paused` with a durable reconfirmation requirement. Terminal states reject every mutation.
+`Pause` is legal from nonterminal active states and must preserve an `InterruptionContext` containing the previous state, exact mode-run/block/attempt IDs, evidence checkpoint/completeness and outstanding work **before** showing `Paused`. `Abort` and `Fail` are legal from nonterminal states. `Reconfirm` is legal only from `Paused` with durable requirements and **must NOT unconditionally return `Ready`**. Reconfirm after physical/ownership reconciliation resolves by saved context: preflight -> its unfinished `Draft`/`Preflight` state; prior `Ready`/`AwaitingOperator` -> `Ready` only with no outstanding work and the old start gate revoked; unfinished reconfiguration -> `AwaitingReconfiguration` for explicit verification; intact complete evidence from `ValidatingBlock` (or fully checkpointed `RunningBlock`) -> `ValidatingBlock` for software-only decision; existing `NeedsRetake` -> `NeedsRetake`; incomplete/interrupted physical `RunningBlock` -> `NeedsRetake` only **after** a durable `Interrupted` disposition of the original attempt. The recovery path is the sole exception to normal `ValidatingBlock --RejectBlock -> NeedsRetake`; it never implicitly creates a new attempt. `CreateRetake` separately requires operator authorization and a distinct linked attempt. `AcceptBlock` never forces reconfiguration; `RequestReconfiguration` requires a next-block state difference. `Complete` requires required-mode-run acceptance and verified restoration. Retake requests never auto-trigger a physical measurement or capture; each `CreateRetake` requires a fresh operator decision and attempt ID with no lifetime limit. An idempotent retry of an existing command does not create a new physical attempt. Measurement-terminal outcomes reject new test execution, but outstanding safe-release and restoration obligations remain durable and retryable. Do not treat `Aborted` or `Failed` as proof that the device has been restored; partial exports remain possible for separately accepted findings.
 
 - [ ] **Step 2: Verify the transition test fails**
 
@@ -856,7 +890,7 @@ pub fn decide(
 ) -> Result<Vec<DomainEvent>, SessionError>;
 ```
 
-`decide` performs no I/O. It validates expected revision, legal transition, block attempt, actor authority, and completion preconditions. `apply` folds events into a snapshot. Exhaustive tests must prove no implicit default transition.
+`decide` performs no I/O. It validates expected revision, the specification-owned transition table (`AcceptBlock -> Ready`, `RejectBlock -> NeedsRetake`, conditional `RequestReconfiguration`, independently verified `MarkReady`, and state/evidence-dependent `Paused -> Reconfirm` routing), exact mode-run/block/attempt attribution, interruption checkpoint, actor authority, and completion preconditions. Persist an interruption disposition and original attempt relation before allowing recovery to `NeedsRetake`; preserve an intact `ValidatingBlock` without restarting equipment. Model restoration as a separate durable `RestorationStatus` (`NotRequired`, `Pending`, `Restoring`, `Blocked`, `Verified`), not as an implied property of terminal measurement state. `apply` folds events into a snapshot. Exhaustive tests must prove no implicit default transition.
 
 - [ ] **Step 4: Write failing durable idempotency tests**
 
@@ -883,17 +917,21 @@ pub struct DurableSessionService<S: SessionRepository> {
 }
 ```
 
-Within one transaction: check command receipt, load snapshot, decide events, append events, update projection/revision, persist serialized command digest and outcome. Return only after commit.
+Within one transaction: check command receipt, load snapshot, decide events, append events, update projection/revision, persist serialized command digest and outcome. Return only after commit. Enforce a single active lab session and serial lab jobs **within the process-owned lab store**, after exclusive cross-process OS locks for the canonical database identity and artifact root have been obtained by `LabRuntime::open`. Do not put safety, lease expiry, cancellation, or UI responsiveness behind the lab-job lock. Persist cleanup obligations and allow restoration retries to advance independently of an immutable measurement outcome. If a device remains restoration-`Blocked`, a later session may acquire lab ownership only after all previous render/transport ownership is released or expired, shared meter and capture rig are safe, and the operator durably records device-specific deferral; the old obligation stays blocked and retryable.
 
 - [ ] **Step 6: Implement restart reconfirmation**
 
-On `LabRuntime::open`, query nonterminal sessions. Any state implying external physical action (`AwaitingOperator`, `RunningBlock`, `ValidatingBlock`, `AwaitingReconfiguration`) becomes `Paused` through a durable `PhysicalReconfirmationRequired` event. Do not preserve or reconstruct an active render lease.
+**Only after cross-process exclusive lab ownership succeeds**, on `LabRuntime::open` query nonterminal sessions and outstanding cleanup records, including those for `Aborted` or `Failed`. A state implying external physical action (`AwaitingOperator`, `RunningBlock`, `ValidatingBlock`, `AwaitingReconfiguration`, `NeedsRetake` if paused) becomes or remains `Paused` with a durable `InterruptionContext` and `PhysicalReconfirmationRequired` event; retain exact attempt, evidence checkpoint, pending reconfiguration and/or retake requirements. Recheck current physical/browser state and device ownership before recovery; divergence requires operator reconciliation. Reconfirm to the **appropriate saved work state**, never blindly to `Ready`. Do not preserve or reconstruct an active render lease. Incomplete `RunningBlock` gets an auditable interrupted attempt disposition before any new `CreateRetake`; complete retained evidence may go to offline validation of the same attempt.
 
 - [ ] **Step 7: Implement runtime ports and composition**
 
-Define object-safe `DeviceGateway` and `MeasurementEngine` traits with deterministic fake implementations supplied later. `LabRuntime::open(RuntimeConfig)` runs migrations/recovery before constructing services and emits `RuntimeReady` only on success.
+Define object-safe `DeviceGateway` and `MeasurementEngine` traits with deterministic fake implementations supplied later. `LabRuntime::open(RuntimeConfig)` first canonicalizes the configured lab paths, then calls **the guarded `Store::open` from Task 3**; that Store acquires both OS locks and runs migrations while owning them. Hold the owned Store/guard inside `LabRuntime` for its entire lifetime; only after Store ownership and migrations succeed may runtime recovery, service construction, and `RuntimeReady` occur. Translate Store's lock-conflict into typed `RuntimeOpenError::LabAlreadyOpen`, without modifying an incumbent session. Never acquire the same OS lock twice through independent guards, bypass Store ownership in the CLI, or use stale-PID/mtime lock breaking. Process exit/crash releases OS locks even if the lock-file pathname remains.
 
-- [ ] **Step 8: Run core verification**
+- [ ] **Step 8: Verify single-flight execution and independent cleanup**
+
+Add failure-injection tests proving `ValidatingBlock` evidence survives restart and can be accepted/rejected in its original attempt, `NeedsRetake -> Pause -> Reconfirm` cannot bypass `CreateRetake`, incomplete `RunningBlock` is durably marked interrupted then needs separately approved `CreateRetake`, and incomplete reconfiguration cannot be skipped. Also prove a rejected attempt cannot auto-start another physical run; an explicit new operator authorization produces exactly one retake; idempotent command retransmission cannot create a new attempt; and no arbitrary attempt-count cap exists. Also prove with **two actual processes** that a second opener of the same lab database or artifact root fails with `LabAlreadyOpen` before migrations/recovery/command admission, including path aliases and the CLI's persistent root, and that the lab may reopen after the owner exits/crashes with reconfirmation required. Prove two different sessions cannot execute lab work concurrently; a report job cannot overlap a capture or analysis job; safety and cancellation still run during a blocked lab job; aborted/failed sessions retain independent cleanup retry state without reopening measurement work. Include disconnected device A with blocked restoration, rejected attempt to start device B before verified shared-resource release, authorized durable deferral followed by B admission, and renewed A reconciliation after B completes.
+
+- [ ] **Step 9: Run core verification**
 
 ```bash
 cargo fmt --all --check
@@ -901,7 +939,7 @@ cargo clippy -p display-testing-core --all-targets -- -D warnings
 cargo test -p display-testing-core
 ```
 
-- [ ] **Step 9: Commit**
+- [ ] **Step 10: Commit**
 
 ```bash
 git add Cargo.toml Cargo.lock crates/core
@@ -945,8 +983,8 @@ The scenario must:
 7. simulate process termination before validation;
 8. reopen the same database/artifact root;
 9. assert `Paused` and physical reconfirmation required;
-10. reconfirm;
-11. rerun and accept the block;
+10. reconfirm the old `RunningBlock` context and durably disposition its **incomplete** attempt as interrupted, leaving `NeedsRetake` (never silently reusing it);
+11. explicitly authorize `CreateRetake`, start **the new linked attempt** and accept it after validation;
 12. restore simulated state;
 13. complete;
 14. compare a stable JSON summary to the golden file.
@@ -959,7 +997,7 @@ cargo test -p display-testing-simulator --test foundation_recovery
 
 - [ ] **Step 3: Implement deterministic boundaries**
 
-Implement a monotonic `DeterministicClock` advanced only by scenario steps and a `DeterministicIdSource` backed by a fixed queue. The fake device must model connection, capability snapshot, lease acquire/expire/reject, presentation receipts, safe blank, and state restoration. The fake measurement engine must model prepared, awaiting operator, running, imported, failed, and cancelled outcomes.
+Implement a monotonic `DeterministicClock` advanced only by scenario steps and a `DeterministicIdSource` backed by a fixed queue. The fake device must model connection, capability snapshot, lease acquire/expire/reject, presentation receipts, safe blank, and separately retryable state restoration. Recovery scenarios must also include a complete previously checkpointed `ValidatingBlock` that resumes **software-only validation on the same attempt**, a paused `NeedsRetake` that remains `NeedsRetake`, a paused pending reconfiguration, and second-process lab-ownership rejection without corrupting the owner state. The fake measurement engine must model prepared, awaiting operator, running, imported, failed, and cancelled outcomes.
 
 - [ ] **Step 4: Implement ScenarioRunner**
 
@@ -987,7 +1025,7 @@ Use Clap:
 display-testing-lab-cli simulate SCENARIO [--root PATH] [--json]
 ```
 
-Without `--root`, use a temporary directory and print it only in private diagnostics. With `--json`, stdout contains only the stable summary; logs go to stderr. Exit nonzero when actual and expected terminal outcomes differ.
+Without `--root`, use a temporary directory and print it only in private diagnostics. With explicit `--root`, open through the **same exclusive cross-process ownership guard** as the GUI; do not migrate/recover an actively owned lab. With `--json`, stdout contains only the stable summary; logs go to stderr. Exit nonzero when actual and expected terminal outcomes differ.
 
 - [ ] **Step 6: Verify deterministic recovery**
 
@@ -1032,7 +1070,7 @@ git commit -m "feat: add deterministic lab recovery simulator"
 **Interfaces:**
 
 - Consumes: `LabRuntime` application services.
-- Produces: generated Dart `LabBridgeApi` with `openLab`, `runtimeStatus`, `runFoundationScenario`, and event snapshots.
+- Produces: Windows-host-only generated Dart `LabBridgeApi` with `openLab`, `runtimeStatus`, `runFoundationScenario`, and event snapshots.
 
 - [ ] **Step 1: Generate the Windows Flutter shell with the pinned SDK**
 
@@ -1055,7 +1093,7 @@ Remove generated counter-demo behavior and tests immediately; do not keep unused
 
 - [ ] **Step 2: Write failing Rust bridge and Dart projection tests**
 
-Rust test calls `open_lab` with a temporary root and asserts a versioned `RuntimeStatusDto::Ready`. Dart package test converts that DTO into a presentation projection and rejects an unknown DTO schema version. Operator widget test injects a fake bridge and expects Ready, Paused/Reconfirmation Required, and Failure states.
+Rust test calls `open_lab` with a temporary root and asserts a versioned `RuntimeStatusDto::Ready`. Add a second-process open conflict case: the bridge surfaces `LabAlreadyOpen` without treating the incumbent's session as abandoned or performing recovery. Dart package test converts that DTO into a presentation projection and rejects an unknown DTO schema version. Operator widget test injects a fake bridge and expects Ready, Paused/Reconfirmation Required, and Failure states.
 
 - [ ] **Step 3: Verify the tests fail**
 
@@ -1141,20 +1179,24 @@ git commit -m "feat: add Windows operator foundation shell"
 - Create: `apps/android_client/lib/features/status/client_status_screen.dart`
 - Create: `apps/android_client/test/client_status_screen_test.dart`
 - Create: `apps/android_client/integration_test/shell_smoke_test.dart`
+- Create: `packages/client_models/pubspec.yaml`
+- Create: `packages/client_models/lib/client_models.dart`
+- Create: `packages/client_models/test/client_status_model_test.dart`
 - Modify: `justfile`
 
 **Interfaces:**
 
-- Consumes: presentation DTOs from `packages/lab_bridge`.
+- Consumes: client-scoped presentation and status DTOs from `packages/client_models`; has no `packages/lab_bridge` or `LabRuntime` dependency.
 - Produces: Android package `com.whatobiplays.displaytesting.client` and a setup/status shell; no exact renderer.
 
 - [ ] **Step 1: Generate the Android app and configure the fixed platform contract**
 
 ```bash
 flutter create --platforms=android --org com.whatobiplays --project-name display_testing_client apps/android_client
+flutter create --template=package packages/client_models
 ```
 
-Set namespace/application ID to `com.whatobiplays.displaytesting.client`, `minSdk = 30`, and NDK ABI filters to only `arm64-v8a`. Preserve the Android Gradle Plugin and Gradle versions generated by Flutter 3.47.2.
+Set namespace/application ID to `com.whatobiplays.displaytesting.client`, `minSdk = 30`, and NDK ABI filters to only `arm64-v8a`. Add `packages/client_models` as a path dependency of `apps/android_client`, and reject direct or transitive `lab_bridge` imports or host-runtime FFI. Preserve the Android Gradle Plugin and Gradle versions generated by Flutter 3.47.2.
 
 - [ ] **Step 2: Write a failing widget and manifest contract test**
 
@@ -1167,7 +1209,7 @@ The widget test expects:
 5. renderer status `Not implemented in Foundation`;
 6. physical qualification `NOT RUN`.
 
-Add a repository test that parses Gradle/manifest configuration and fails unless minSdk is 30, package ID matches exactly, and the only ABI is arm64-v8a.
+Add repository tests that parse Gradle/manifest configuration and fail unless minSdk is 30, package ID matches exactly, the only ABI is arm64-v8a, and the Android app/client models do not depend on the host-only `lab_bridge`.
 
 - [ ] **Step 3: Verify tests fail**
 
@@ -1181,12 +1223,15 @@ Expected: widget/contract tests fail before shell implementation and configurati
 
 - [ ] **Step 4: Implement presentation-only shell**
 
-Use a status model supplied by the shared bridge package. Do not request network, storage, overlay, wake-lock, or privileged permissions in Foundation. Do not create SurfaceView/EGL rendering yet. The UI may show future capabilities as unavailable but must not include fake controls that appear operational.
+Use a status model supplied by `packages/client_models`, separate from the Windows host-runtime bridge. Do not request network, storage, overlay, wake-lock, or privileged permissions in Foundation. Do not create SurfaceView/EGL rendering yet. The UI may show future capabilities as unavailable but must not include fake controls that appear operational.
 
 - [ ] **Step 5: Build and inspect the ARM64 APK**
 
 ```bash
-cd apps/android_client
+cd packages/client_models
+flutter analyze
+flutter test
+cd ../../apps/android_client
 flutter analyze
 flutter test
 flutter build apk --debug --target-platform android-arm64
@@ -1206,7 +1251,7 @@ build-android:
 - [ ] **Step 7: Commit**
 
 ```bash
-git add apps/android_client packages/lab_bridge justfile
+git add apps/android_client packages/client_models justfile
 git commit -m "feat: add Android client foundation shell"
 ```
 
@@ -1250,7 +1295,8 @@ Add deterministic cases for:
 9. fake measurement failure;
 10. diagnostic redaction of secrets, absolute paths, device serials, and network addresses;
 11. generated-bridge drift;
-12. schema/table/path scan for prohibited delivery terminology.
+12. schema/table/path scan for prohibited delivery terminology;
+13. Android package dependency scan proving no import or runtime link to the Windows host bridge.
 
 - [ ] **Step 2: Verify focused hardening tests fail**
 
@@ -1300,7 +1346,7 @@ Use four jobs:
 1. `rust-linux`: Rust pin, format, Clippy, workspace tests, docs validator, bridge drift.
 2. `rust-windows`: Rust pin and workspace tests.
 3. `operator-windows`: Flutter 3.47.2, analyze/test operator and shared Dart package, Windows Debug build, upload artifact.
-4. `android-arm64`: Flutter 3.47.2, analyze/test Android and shared Dart package, ARM64 Debug APK, manifest/ABI assertions, upload artifact.
+4. `android-arm64`: Flutter 3.47.2, analyze/test Android and `client_models` (not the Windows `lab_bridge`), ARM64 Debug APK, manifest/ABI/dependency assertions, upload artifact.
 
 Pin actions by full commit SHA during implementation, grant `contents: read` only, and set explicit timeouts. Do not add signing secrets.
 

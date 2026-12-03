@@ -3,7 +3,7 @@
 **Document ID:** SLICE-P01-002  
 **Status:** Ready for Implementation  
 **Owner:** Daniel  
-**Last Updated:** 2026-09-07  
+**Last Updated:** 2026-11-09  
 **Depends On:** PHASE-001, REF-MEAS-001, REF-PATTERN-001, SPEC-X-001  
 **Supersedes:** None  
 **Superseded By:** None
@@ -26,6 +26,8 @@ PHASE-001
 
 - Definition schema
 - 59-patch set
+- Preset-screening subset: matched-luminance D65 white/RGB primaries, arithmetic mean ΔE2000, uncertainty-aware tie favoring factory default; among nondefault tied winners clearly better than default, choose by session-recorded enumeration order without claiming one winner is more accurate
+- Warm-up validity triggers (screen-off, power cycle, material refresh/HDR path change) and defined shorter stabilization for ordinary preset/brightness changes
 - Brightness/contrast/uniformity/preflight blocks
 - Content hashing and validation
 
@@ -61,6 +63,8 @@ Used definitions are immutable protocol records.
 ## 12. Acceptance Criteria
 
 - [ ] Canonical SDR definition validates and hashes stably
+- [ ] Preset screening deterministically chooses a clearly better preset; ties with default prefer default, ties between better-than-default nondefault presets prefer recorded device order with explicit equal-accuracy disclosure, and unmatched luminance never generates an unsupported ranking
+- [ ] Warm-up validity restarts after material power/timing changes but not ordinary preset/brightness changes
 - [ ] Mutation after use is rejected
 
 ## 13. Verification

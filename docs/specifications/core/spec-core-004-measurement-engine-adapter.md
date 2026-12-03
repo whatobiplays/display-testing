@@ -3,8 +3,8 @@
 **Document ID:** SPEC-CORE-004  
 **Status:** Ready for Implementation  
 **Owner:** Daniel  
-**Last Updated:** 2026-09-07  
-**Depends On:** SPEC-CORE-001, SPEC-CORE-002, SPEC-CORE-003, ADR-004, PHASE-001  
+**Last Updated:** 2026-11-09  
+**Depends On:** SPEC-CORE-001, SPEC-CORE-002, SPEC-CORE-003, ADR-011, PHASE-001  
 **Supersedes:** None  
 **Superseded By:** None
 
@@ -44,10 +44,11 @@ Windows host only in version 1. The trait is shared Rust; ColourSpace implementa
 
 - Engine status: `Prepared, AwaitingOperator, Running, ImportReady, Imported, Failed, Cancelled`
 - Every row carries canonical patch ID, engine row index, XYZ/xyY when available, engine timestamp, and source artifact hash
-- Four version-1 block starts require explicit operator authorization
+- Each independently started engine measurement run requires a fresh durable operator authorization, including retakes and restarted runs; the number of gates is computed from scheduled protocol work rather than fixed at four. Rejecting a run never auto-starts another physical engine measurement.
 
 ## 7. Workflows and State Transitions
 
+- Qualify pattern-generator control, measurement initiation, and result import as separate capabilities; no capability implies another
 - Generate ColourSpace-compatible configuration without starting measurement
 - Open operator gate and record authorization
 - Transfer render lease only after authorization
@@ -65,7 +66,7 @@ Only one active engine run may own a given client lease. Cancellation requests a
 ## 10. Failure and Recovery
 
 - Unknown format or version quarantines the import
-- Missing customer protocol blocks real network integration without blocking the test double
+- Missing or unverified customer protocol blocks real network pattern-control integration without blocking test double, file-import, or supported configuration work; unattended measurement start remains unsupported unless separately verified
 - Unexpected file mutation after import invalidates the artifact
 - Engine exit during a block causes pause and retake
 
@@ -88,7 +89,7 @@ Never store ColourSpace license material. Watch only the configured inbox. Treat
 
 - Fixture tests for supported exports
 - Malformed, oversized, duplicate, reordered, and conflicting row tests
-- Test-double end-to-end session
+- Test-double end-to-end session with varying preset counts, one start authorization per engine run, and retake/restart authorization tests
 - Lease transfer and cancellation tests
 
 ## 15. Out of Scope
@@ -99,5 +100,5 @@ Never store ColourSpace license material. Watch only the configured inbox. Treat
 
 ## 16. References
 
-- [ADR-004](../../adr/adr-004-colourspace-adapter-and-manual-gates.md)
+- [ADR-011](../../adr/adr-011-dynamic-colourspace-operator-gates.md)
 - [REF-MEAS-001](../../reference/ref-meas-001-sdr-measurement-definitions.md)

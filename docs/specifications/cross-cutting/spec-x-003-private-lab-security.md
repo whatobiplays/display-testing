@@ -3,8 +3,8 @@
 **Document ID:** SPEC-X-003  
 **Status:** Ready for Implementation  
 **Owner:** Daniel  
-**Last Updated:** 2026-09-07  
-**Depends On:** ARCH-001, ADR-003, PHASE-000  
+**Last Updated:** 2026-11-09  
+**Depends On:** ARCH-001, ADR-003, ADR-015, PHASE-000  
 **Supersedes:** None  
 **Superseded By:** None
 
@@ -64,7 +64,7 @@ Replay cache and lease checks are atomic per paired device.
 
 ## 12. Security and Privacy
 
-ADB tunnel preferred. LAN disabled by default. No cloud, analytics, public discovery, or automatic upload.
+ADB tunnel preferred. LAN disabled by default. No **project-operated** cloud, analytics, public discovery, or automatic upload. The v1 pursuit operator explicitly navigates the handheld browser to the **real** `https://testufo.com/ghosting` third-party site over outbound HTTPS. This is not an authenticated lab transport, and the project's controls cannot guarantee third-party website behavior. Inform the operator before navigation; do not mirror the page, inject credentials, or claim offline operation. A native render lease must be absent during external browser capture.
 
 ## 13. Performance Requirements
 
@@ -76,6 +76,7 @@ ADB tunnel preferred. LAN disabled by default. No cloud, analytics, public disco
 - Secret redaction tests
 - LAN default-off test
 - Lease expiry safe-blank test
+- External TestUFO navigation notice, no native lease during browser capture, no guessed browser controls, and manual stop/recovery when browser state cannot be confirmed
 
 ## 15. Out of Scope
 
@@ -85,3 +86,4 @@ ADB tunnel preferred. LAN disabled by default. No cloud, analytics, public disco
 ## 16. References
 
 - [ADR-003](../../adr/adr-003-exclusive-render-leases.md)
+- [ADR-015](../../adr/adr-015-official-testufo-webpage-for-v1-ghosting.md)

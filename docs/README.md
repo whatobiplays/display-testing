@@ -11,7 +11,8 @@ This directory is the canonical engineering knowledge base for the Display Testi
 5. [Specifications](specifications/README.md) — subsystem behavior and interfaces.
 6. [Implementation](implementation/README.md) — independently testable increments.
 7. [References](reference/README.md) — canonical measurement, pattern, equipment, output, threshold, and HDR definitions.
-8. [Implementation Plans](superpowers/plans/) — executable, test-first repository plans.
+8. [Domain Glossary](../GLOSSARY.md) — canonical evaluation, evidence, and control terms.
+9. [Implementation Plans](superpowers/plans/) — executable, test-first repository plans.
 
 ## 2. Documentation Layers
 

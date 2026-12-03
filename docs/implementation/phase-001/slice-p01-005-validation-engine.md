@@ -3,7 +3,7 @@
 **Document ID:** SLICE-P01-005  
 **Status:** Ready for Implementation  
 **Owner:** Daniel  
-**Last Updated:** 2026-09-07  
+**Last Updated:** 2026-11-09  
 **Depends On:** PHASE-001, SPEC-CORE-002, SPEC-CORE-004, REF-MEAS-001  
 **Supersedes:** None  
 **Superseded By:** None
@@ -27,7 +27,7 @@ PHASE-001
 - Block validator
 - Drift and duplicate rules
 - Override records
-- Retake planner
+- Retake planner producing operator-visible requests, not automatic physical attempt execution
 - Publishability gate
 
 ## 5. Platform Applicability
@@ -62,6 +62,9 @@ Findings/overrides/decisions linked to evidence.
 ## 12. Acceptance Criteria
 
 - [ ] Every methodology retake condition has a test
+- [ ] New physical measurement/capture attempts require distinct explicit operator authorization; no automatic retake or arbitrary attempt cap; idempotent command retry does not create a second physical attempt
+- [ ] Accepted valid captures and results survive retake; rejection records persist without requiring permanent storage of unusable camera RAW files
+- [ ] Independent technical-qualification checks prevent an operator override from converting unqualified pursuit methods into quantitative evidence
 - [ ] Publishability resolves every required evidence link
 
 ## 13. Verification

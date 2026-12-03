@@ -3,7 +3,7 @@
 **Document ID:** PHASE-001  
 **Status:** Ready for Implementation  
 **Owner:** Daniel  
-**Last Updated:** 2026-09-07  
+**Last Updated:** 2026-11-09  
 **Depends On:** PHASE-000  
 **Supersedes:** None  
 **Superseded By:** None
@@ -14,7 +14,7 @@ Deliver the durable Windows-host workflow, protocol-driven SDR definitions, meas
 
 ## 2. User-Visible Outcome
 
-An operator can execute and recover a complete simulated SDR session, import deterministic measurement fixtures, validate blocks, create bounded retakes, and determine publishability.
+An operator can execute and recover a complete simulated SDR session, import deterministic measurement fixtures, validate blocks, create independently authorized retakes without an artificial lifetime attempt limit, and determine publishability.
 
 ## 3. Dependencies
 
@@ -75,10 +75,11 @@ Use test-first unit, contract, migration, fault-injection, deterministic snapsho
 
 ## 12. Exit Criteria
 
-- [ ] All required session transitions and illegal-transition tests pass
-- [ ] Four operator gates are explicit and recoverable
+- [ ] All required session transitions and illegal-transition tests pass, including `AcceptBlock -> Ready`, context-sensitive `Paused -> Reconfirm` preserving unfinished validation/retake/reconfiguration, conditional `RequestReconfiguration`, verified `MarkReady`, and independent restoration status
+- [ ] Serial global lab-job execution and exclusive cross-process lab/store ownership are enforced without blocking safety/cancellation; a second GUI/CLI process cannot run migrations or recovery while the first owns the lab. Safely deferred restoration allows a different device only with resource-release evidence and explicit operator acknowledgment
+- [ ] Each independent ColourSpace measurement-run start requires an explicit, durable operator gate; variable preset counts and retakes/restarts are covered
 - [ ] Imports are idempotent by content and conflicts quarantine
-- [ ] Smallest-block retake behavior passes injected failures
+- [ ] Smallest-block retake behavior passes injected failures; physical retakes are operator-authorized, not automatically launched, and have no arbitrary lifetime cap
 - [ ] Publishability refuses missing or incompatible evidence
 - [ ] Physical Android and ColourSpace qualification remains explicitly not run
 

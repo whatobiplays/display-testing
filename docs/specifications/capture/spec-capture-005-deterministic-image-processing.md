@@ -3,7 +3,7 @@
 **Document ID:** SPEC-CAPTURE-005  
 **Status:** Ready for Implementation  
 **Owner:** Daniel  
-**Last Updated:** 2026-09-07  
+**Last Updated:** 2026-11-09  
 **Depends On:** SPEC-CAPTURE-003, SPEC-CAPTURE-004, CONV-DATA-001, PHASE-003  
 **Supersedes:** None  
 **Superseded By:** None
@@ -48,7 +48,7 @@ Originals immutable; recipes and outputs are derived artifacts.
 
 ## 9. Concurrency and Cancellation
 
-Parallel by image with bounded memory and deterministic scheduling-independent results.
+Only one image-processing job is active at a time, serialized with other lab work. Computation must use bounded memory and produce deterministic results.
 
 ## 10. Failure and Recovery
 

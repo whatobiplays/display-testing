@@ -3,7 +3,7 @@
 **Document ID:** SPEC-ANALYSIS-002  
 **Status:** Ready for Implementation  
 **Owner:** Daniel  
-**Last Updated:** 2026-09-07  
+**Last Updated:** 2026-11-09  
 **Depends On:** SPEC-ANALYSIS-001, REF-THRESHOLD-001, ADR-008, PHASE-004  
 **Supersedes:** None  
 **Superseded By:** None
@@ -16,7 +16,7 @@ Apply WhatObiPlays classifications without exceeding meter, method, or repeatabi
 
 - Apply versioned per-metric thresholds
 - Propagate declared measurement uncertainty
-- Suppress unsupported comparisons
+- Suppress unsupported comparisons per metric/method rather than withholding compatible independent axes
 - Label contextual metrics
 - Explain classification inputs
 
@@ -39,6 +39,7 @@ Shared across qualified SDR platforms; HDR uses separate rules.
 
 - Classifications: `Excellent, Good, Weak, Contextual, Unclassified`
 - Outcome records rule ID/version, value/bound, uncertainty, and explanation
+- Procedural operator overrides are reported with their scope and reason; they cannot upgrade invalid presentation, probe, synchronization, or method evidence into quantitative validity
 
 ## 7. Workflows and State Transitions
 
@@ -54,7 +55,7 @@ Pure calculation.
 
 ## 10. Failure and Recovery
 
-- Missing uncertainty or incompatible method returns Unclassified
+- Missing uncertainty, invalid technical evidence, or incompatible method returns Unclassified for affected metrics; unaffected axes remain usable
 - Boundary overlap is reported rather than forced
 
 ## 11. Events and Observability

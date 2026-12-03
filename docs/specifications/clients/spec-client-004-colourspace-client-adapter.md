@@ -3,8 +3,8 @@
 **Document ID:** SPEC-CLIENT-004  
 **Status:** Ready for Implementation  
 **Owner:** Daniel  
-**Last Updated:** 2026-09-07  
-**Depends On:** SPEC-CLIENT-001, SPEC-CLIENT-002, SPEC-CORE-004, ADR-004, PHASE-002  
+**Last Updated:** 2026-11-09  
+**Depends On:** SPEC-CLIENT-001, SPEC-CLIENT-002, SPEC-CORE-004, ADR-011, PHASE-002  
 **Supersedes:** None  
 **Superseded By:** None
 
@@ -15,7 +15,7 @@ Translate documented ColourSpace network commands into the canonical render leas
 ## 2. Responsibilities
 
 - Listen only through the selected local/tunneled transport
-- Translate documented patch fields into canonical RenderRequest
+- Translate documented patch-generator fields into canonical RenderRequest; this is independent of measurement-start automation and result ingestion
 - Require a MeasurementEngine-owned lease
 - Acknowledge presentation with correlation evidence
 - Record raw and normalized commands
@@ -57,7 +57,7 @@ Commands serialize by ColourSpace order. A second connection is rejected while a
 
 ## 10. Failure and Recovery
 
-- Missing customer documentation blocks implementation
+- Missing or unverified customer documentation blocks production network-adapter implementation, not separately qualified import or simulation paths
 - Unknown command rejects without display mutation
 - Transport loss blanks safely and invalidates the block
 - Response-before-presentation is prohibited
@@ -90,5 +90,5 @@ Bind through ADB tunnel when possible. LAN mode is opt-in and authenticated by t
 
 ## 16. References
 
-- [ADR-004](../../adr/adr-004-colourspace-adapter-and-manual-gates.md)
+- [ADR-011](../../adr/adr-011-dynamic-colourspace-operator-gates.md)
 - [SPEC-CORE-004](../core/spec-core-004-measurement-engine-adapter.md)

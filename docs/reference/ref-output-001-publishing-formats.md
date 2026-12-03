@@ -3,8 +3,8 @@
 **Document ID:** REF-OUTPUT-001  
 **Status:** Ready for Implementation  
 **Owner:** Daniel  
-**Last Updated:** 2026-09-07  
-**Depends On:** SPEC-ANALYSIS-003  
+**Last Updated:** 2026-11-09  
+**Depends On:** DESIGN-001  
 **Supersedes:** None  
 **Superseded By:** None
 
@@ -19,8 +19,9 @@ Define the canonical publishing formats used by specifications, tests, and repor
 3. Charts: SVG primary and PNG rendered derivative.
 4. Video: 3840×2160 assets with Final Cut-safe margins.
 5. Typography: supplied Quicksand Light, Regular, Medium, SemiBold, and Bold.
-6. Required visual outputs: conditions table, default/best summary, brightness curve, grayscale/gamma, gamut, accuracy, uniformity heatmap, pursuit images, subpixel macro, game frames, limitations/retakes.
-7. Claim-evidence ledger accompanies every publishable bundle.
+6. Required visual outputs: conditions table, default/best summary, brightness curve, grayscale/gamma, gamut, accuracy, uniformity heatmap, pursuit images with official TestUFO URL/browser/configuration/VSYNC provenance and qualification status, subpixel macro, game frames, limitations/retakes.
+7. Claim-evidence ledger accompanies every report bundle, whether partial or fully qualified.
+8. Partial bundles identify omitted required blocks, per-axis validity and compatibility, restoration status, and why the evaluation is not fully qualified.
 
 ## 3. Normalization Rules
 

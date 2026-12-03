@@ -3,7 +3,7 @@
 **Document ID:** ADR-003  
 **Status:** Complete  
 **Owner:** Daniel  
-**Last Updated:** 2026-09-07  
+**Last Updated:** 2026-11-09  
 **Depends On:** ARCH-001, DESIGN-001  
 **Supersedes:** None  
 **Superseded By:** None
@@ -28,7 +28,7 @@ One renderer with explicit ownership transfer.
 
 ## 3. Decision
 
-Require one authenticated, expiring, session-bound render lease per client surface.
+Require one authenticated, expiring, session-bound render lease for every **lab-managed native** renderer surface. The v1 official TestUFO webpage is an explicitly operator-authorized external-browser presentation interval governed separately by ADR-015. Its independent browser does not hold a lab-renderer lease and cannot issue native `Presented` receipts. The managed native lease must be released before browser presentation, and no native and external display owner may overlap.
 
 ## 4. Rationale
 
@@ -50,8 +50,10 @@ A lease makes ownership, expiry, rejection, and safe blanking explicit and testa
 
 - Define monotonic sequence semantics
 - Fault-inject disconnect and expiry
+- Verify external official TestUFO browser handoff, independent observation/stop, and no overlapping native lease per ADR-015
 
 ## 6. References
 
 - [ARCH-001](../architecture/architecture-overview.md)
 - [DESIGN-001](../superpowers/specs/2026-09-02-display-testing-automation-toolchain-design.md)
+- [ADR-015](adr-015-official-testufo-webpage-for-v1-ghosting.md)

@@ -3,7 +3,7 @@
 **Document ID:** SPEC-HDR-002  
 **Status:** Ready for Implementation  
 **Owner:** Daniel  
-**Last Updated:** 2026-09-07  
+**Last Updated:** 2026-11-09  
 **Depends On:** SPEC-HDR-001, REF-HDR-001, SPEC-ANALYSIS-001, PHASE-006  
 **Supersedes:** None  
 **Superseded By:** None
@@ -66,7 +66,7 @@ Same private-lab/redaction policy as SDR.
 
 ## 13. Performance Requirements
 
-- Optional module targets approximately 25 hands-on minutes
+- No fixed elapsed-time or hands-on duration limit; measurement stabilization and timed luminance observations remain required
 
 ## 14. Testing Requirements
 

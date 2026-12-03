@@ -3,7 +3,7 @@
 **Document ID:** PHASE-002  
 **Status:** Ready for Implementation  
 **Owner:** Daniel  
-**Last Updated:** 2026-09-07  
+**Last Updated:** 2026-11-09  
 **Depends On:** PHASE-001  
 **Supersedes:** None  
 **Superseded By:** None
@@ -14,7 +14,7 @@ Make Android 11+ ARM64 the first physically qualified display-client platform.
 
 ## 2. User-Visible Outcome
 
-The operator can pair an Android handheld, verify capabilities and controlled state, render exact SDR patches and patterns, find the 200-nit operating point, complete ColourSpace blocks, restore state, and retain qualification evidence.
+The operator can pair an Android handheld, verify capabilities and controlled state, render exact SDR patches and patterns, acquire a verified 200-nit operating point or report the closest stable out-of-tolerance setting, complete ColourSpace blocks, restore state, and retain qualification evidence.
 
 ## 3. Dependencies
 
@@ -28,7 +28,7 @@ PHASE-001 must provide its documented capability. ARCH-001, ARCH-002, and DESIGN
 - Controlled-state snapshot/apply/verify/restore
 - Bounded 200-nit search
 - ColourSpace render ownership
-- Inspection and pursuit patterns
+- Locally rendered inspection patterns, plus a separate operator-guided **official TestUFO Ghosting webpage** (`https://testufo.com/ghosting`) handoff through **external Google Chrome by default**; launch via a verified Android URL intent where supported and guide fullscreen/site setup. Alternative browsers require separate qualification. No local clone or embedded WebView is authorized for v1
 - LCD/OLED physical qualification
 
 ## 5. Platform Applicability
@@ -44,6 +44,7 @@ PHASE-001 must provide its documented capability. ARCH-001, ARCH-002, and DESIGN
 - Android below API 30
 - Android HDR
 - Claims that screenshots prove emitted light
+- Implementing or redistributing TestUFO assets, website code or a local pursuit renderer for v1
 
 ## 7. Required Specifications
 
@@ -60,7 +61,7 @@ PHASE-001 must provide its documented capability. ARCH-001, ARCH-002, and DESIGN
 4. **SLICE-P02-004** — Controlled-state automation
 5. **SLICE-P02-005** — 200-nit acquisition
 6. **SLICE-P02-006** — ColourSpace network integration
-7. **SLICE-P02-007** — Inspection and pursuit patterns
+7. **SLICE-P02-007** — Local inspection patterns and official TestUFO browser handoff
 8. **SLICE-P02-008** — Physical qualification and hardening
 
 ## 9. Failure, Cancellation, and Recovery
@@ -78,10 +79,12 @@ Use test-first unit, contract, migration, fault-injection, deterministic snapsho
 ## 12. Exit Criteria
 
 - [ ] ARM64 APK installs and runs on Android 11+
-- [ ] Renderer conformance passes for geometry, sequence, mode, and vertical synchronization
-- [ ] One LCD and one OLED complete the full SDR flow
+- [ ] Native SDR/inspection renderer conformance passes for geometry, sequence, mode, and vertical synchronization; official TestUFO pursuit presentation is separately browser- and physically qualified, not a local renderer golden test
+- [ ] One LCD and one OLED complete instrumented SDR measurements, preset evaluation, brightness, uniformity, and local inspection rendering; Android supports an explicit safe external-browser handoff to the official Ghosting page, while physical pursuit-camera validation remains PHASE-003
 - [ ] Qualification collectively covers native-landscape and native-portrait panels
-- [ ] Disconnect, restart, lifecycle interruption, and restoration evidence pass
+- [ ] Browser handoff requires explicit operator authorization and native render lease release. Prefer external Chrome with verified package/version and intent resolution; otherwise guide manual Chrome navigation. Observe actual official URL, browser/version, fullscreen/pixel scale, Classic UFO 960 px/s, enabled sync track and frame-rate/refresh correspondence. Missing/failing Chrome, silently selected default handlers, embedded WebViews, and unqualified alternate browsers cannot claim quantitative pursuit qualification
+- [ ] Warm-up restarts after screen-off, power cycle, or material refresh/HDR path change; ordinary preset and brightness adjustments require their defined stabilization only
+- [ ] Disconnect, restart, lifecycle interruption, deferred restoration, and independent verification evidence pass
 - [ ] Customer protocol source and implemented adapter provenance are recorded
 
 ## 13. Readiness

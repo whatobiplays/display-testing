@@ -15,15 +15,15 @@
   "jobs_to_be_done": [
     {
       "id": "run-repeatable-sdr-test",
-      "statement": "Run the approved approximately 60-minute SDR display protocol with default and best display modes."
+      "statement": "Run the approved SDR display protocol across factory default, preset screening, and qualifying best picture presets, without a fixed total-duration limit."
     },
     {
       "id": "control-display-client",
-      "statement": "Present exact patches and inspection patterns while recording verifiable display and presentation state."
+      "statement": "Present exact native SDR patches and inspection patterns, and use the real official TestUFO Ghosting webpage with separately qualified browser presentation for pursuit capture."
     },
     {
       "id": "capture-panel-evidence",
-      "statement": "Plan, capture, validate, and process pursuit and static inspection evidence without hidden enhancement."
+      "statement": "Plan, capture, validate, and process pursuit evidence from the live official TestUFO Ghosting webpage and static inspection evidence without hidden enhancement."
     },
     {
       "id": "analyze-and-publish",
@@ -50,13 +50,14 @@
     "A system that invents undocumented ColourSpace, camera, or slider control protocols",
     "A system that publishes unqualified HDR or below-floor measurements",
     "A combined display-score generator",
+    "A mandatory locally authored, copied, or hosted TestUFO clone for version 1",
     "A system that silently resumes physical work"
   ],
   "experience_principles": [
     "Evidence before claims",
     "One authoritative Rust lab core",
-    "Flutter for operator and setup interfaces, native surfaces for exact rendering",
-    "Immutable source evidence and reproducible derived outputs",
+    "Flutter for operator and setup interfaces, native surfaces for exact SDR and local inspection rendering; the official TestUFO webpage for v1 pursuit",
+    "Immutable accepted source evidence, compact durable rejected-attempt audit, and reproducible derived outputs",
     "Explicit human gates where automation is unreliable",
     "Capability-driven platform adaptation",
     "Smallest-valid-block retakes",

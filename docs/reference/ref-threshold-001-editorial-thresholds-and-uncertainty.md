@@ -3,8 +3,8 @@
 **Document ID:** REF-THRESHOLD-001  
 **Status:** Ready for Implementation  
 **Owner:** Daniel  
-**Last Updated:** 2026-09-07  
-**Depends On:** ADR-008, SPEC-ANALYSIS-001  
+**Last Updated:** 2026-11-09  
+**Depends On:** ADR-008, DESIGN-001  
 **Supersedes:** None  
 **Superseded By:** None
 
@@ -16,18 +16,18 @@ Define the canonical editorial thresholds and uncertainty used by specifications
 
 | Metric | Excellent | Good | Weak |
 |---|---:|---:|---:|
-| Average ΔE2000 | ≤1.5 | 1.5–3.0 | >3.0 |
-| Maximum ΔE2000 | ≤3 | 3–5 | >5 |
-| sRGB coverage | ≥99% | 95–99% | <95% |
-| D65 white-point error | ≤2 ΔE | 2–4 ΔE | >4 ΔE |
-| Maximum luminance deviation | ≤10% | 10–20% | >20% |
-| Maximum uniformity color error | ≤2 ΔE | 2–4 ΔE | >4 ΔE |
-| LCD sequential contrast | ≥1500:1 | 1000–1500:1 | <1000:1 |
-| Minimum white luminance | ≤5 nits | 5–10 nits | >10 nits |
+| Average ΔE2000 | ≤1.5 | >1.5 and ≤3.0 | >3.0 |
+| Maximum ΔE2000 | ≤3 | >3 and ≤5 | >5 |
+| sRGB coverage | ≥99% | ≥95% and <99% | <95% |
+| D65 white-point error | ≤2 ΔE | >2 and ≤4 ΔE | >4 ΔE |
+| Maximum luminance deviation | ≤10% | >10% and ≤20% | >20% |
+| Maximum uniformity color error | ≤2 ΔE | >2 and ≤4 ΔE | >4 ΔE |
+| LCD sequential contrast | ≥1500:1 | ≥1000:1 and <1500:1 | <1000:1 |
+| Minimum white luminance | ≤5 nits | >5 and ≤10 nits | >10 nits |
 
 ## 3. Normalization Rules
 
-Threshold comparisons use the full-precision metric and declared uncertainty. Boundary overlap is reported. Maximum brightness is contextual, not graded universally. Differences below roughly 0.5 ΔE are not editorialized without stronger uncertainty evidence.
+Point classifications use disjoint full-precision intervals as written. When the declared uncertainty interval crosses a threshold, report boundary overlap and withhold a forced categorical grade. Maximum brightness is contextual, not graded universally. Differences below roughly 0.5 ΔE are not editorialized without stronger uncertainty evidence.
 
 ## 4. Compatibility and Versioning
 

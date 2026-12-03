@@ -3,7 +3,7 @@
 **Document ID:** SPEC-ANALYSIS-001  
 **Status:** Ready for Implementation  
 **Owner:** Daniel  
-**Last Updated:** 2026-09-07  
+**Last Updated:** 2026-11-09  
 **Depends On:** SPEC-CORE-003, SPEC-CORE-004, REF-MEAS-001, PHASE-004  
 **Supersedes:** None  
 **Superseded By:** None
@@ -15,7 +15,7 @@ Normalize accepted measurements and calculate color, light, contrast, gamut, ABL
 ## 2. Responsibilities
 
 - Normalize engine rows into canonical tristimulus records
-- Calculate xyY, CCT, Δuv, gamma, ΔE2000, gamut coverage/volume, luminance, contrast, ABL, uniformity, and drift
+- Calculate xyY, CCT, Δuv, separate gamma-2.2 tracking, sRGB/D65 accuracy with the sRGB transfer function and CIE 1931 2° observer using ΔE2000, gamut coverage/volume, luminance, contrast, ABL, uniformity, and drift
 - Carry units, reference white, adaptation, formula version, and uncertainty
 - Handle meter floor explicitly
 
@@ -38,8 +38,10 @@ Shared host-side analysis for every qualified platform.
 
 ## 6. Data and State Model
 
-- All colors identify encoding, primaries, white, transfer target, observer, and adaptation method
+- All colors identify encoding, primaries, reference white, transfer target, CIE 1931 2° observer, ColorChecker Classic 24 source/version when applicable, and explicitly qualified chromatic adaptation method
 - Coverage and volume are separate metric IDs
+- sRGB-target color accuracy and gamma-2.2 tracking have distinct metric IDs, references, and evidence provenance
+- Out-of-tolerance operating luminance is preserved as measured and blocks any comparison requiring a 200 cd/m² matched condition
 - Below-floor readings carry a censored bound rather than a numeric zero
 
 ## 7. Workflows and State Transitions
@@ -52,7 +54,7 @@ Canonical sets and metrics are derived artifacts/records with ordered source has
 
 ## 9. Concurrency and Cancellation
 
-Pure calculations; parallelism may not alter output ordering or floating-point result serialization.
+One analysis job at a time, serialized with other lab work. Computation must not depend on incidental scheduling for output order or floating-point result serialization.
 
 ## 10. Failure and Recovery
 
