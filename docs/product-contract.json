@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "product": {
+    "name": "Display Testing",
+    "purpose": "Automate repeatable, defensible LCD and OLED quality testing for handheld gaming devices while preserving immutable evidence, explicit human gates, safe recovery, and honest measurement limits."
+  },
+  "primary_users": [
+    {
+      "id": "whatobiplays-reviewer",
+      "role": "WhatObiPlays handheld reviewer",
+      "technical_level": "Experienced software engineer and technical reviewer",
+      "work_context": "Uses a Windows measurement host, calibrated display probe, controlled handheld clients, camera, and slider to produce comparable measurements and publication assets."
+    }
+  ],
+  "jobs_to_be_done": [
+    {
+      "id": "run-repeatable-sdr-test",
+      "statement": "Run the approved SDR display protocol across factory default, preset screening, and qualifying best picture presets, without a fixed total-duration limit."
+    },
+    {
+      "id": "control-display-client",
+      "statement": "Present exact native SDR patches and inspection patterns, and use the real official TestUFO Ghosting webpage with separately qualified browser presentation for pursuit capture."
+    },
+    {
+      "id": "capture-panel-evidence",
+      "statement": "Plan, capture, validate, and process pursuit evidence from the live official TestUFO Ghosting webpage and static inspection evidence without hidden enhancement."
+    },
+    {
+      "id": "analyze-and-publish",
+      "statement": "Generate traceable metrics, comparisons, reports, and video assets from accepted immutable evidence."
+    },
+    {
+      "id": "recover-safely",
+      "statement": "Pause, retake, restore, and resume after device, network, software, or operator interruption without silently continuing uncertain work."
+    }
+  ],
+  "must_reduce": [
+    "Hands-on display-testing time",
+    "Manual patch advancement and transcription",
+    "Untraceable measurement or capture results",
+    "Cross-device methodology drift",
+    "Incorrect attribution of emulator, renderer, or camera artifacts to the panel",
+    "Unrestored device state after interruption"
+  ],
+  "must_not_become": [
+    "A cloud measurement service",
+    "A public remote-control endpoint",
+    "A generic calibration product",
+    "A replacement for unsupported laboratory instrumentation",
+    "A system that invents undocumented ColourSpace, camera, or slider control protocols",
+    "A system that publishes unqualified HDR or below-floor measurements",
+    "A combined display-score generator",
+    "A mandatory locally authored, copied, or hosted TestUFO clone for version 1",
+    "A system that silently resumes physical work"
+  ],
+  "experience_principles": [
+    "Evidence before claims",
+    "One authoritative Rust lab core",
+    "Flutter for operator and setup interfaces, native surfaces for exact SDR and local inspection rendering; the official TestUFO webpage for v1 pursuit",
+    "Immutable accepted source evidence, compact durable rejected-attempt audit, and reproducible derived outputs",
+    "Explicit human gates where automation is unreliable",
+    "Capability-driven platform adaptation",
+    "Smallest-valid-block retakes",
+    "Physical qualification remains independently truthful"
+  ],
+  "canonical_docs": [
+    "docs/README.md",
+    "docs/architecture/architecture-overview.md",
+    "docs/architecture/documentation-architecture.md",
+    "docs/superpowers/specs/2026-09-02-display-testing-automation-toolchain-design.md",
+    "docs/phases/phase-000-foundation.md",
+    "docs/specifications/core/spec-core-001-runtime-and-component-boundaries.md",
+    "docs/specifications/core/spec-core-002-session-orchestration-and-state-machine.md",
+    "docs/specifications/core/spec-core-003-persistence-artifacts-and-provenance.md",
+    "docs/specifications/clients/spec-client-001-device-control-and-rendering-protocol.md"
+  ],
+  "governance": {
+    "mode": "advisory",
+    "product_review_required_for": [
+      "product_slice",
+      "product_correction"
+    ],
+    "checkpoint_every_root_runs": 5
+  }
+}
