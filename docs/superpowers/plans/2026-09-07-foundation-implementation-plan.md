@@ -200,7 +200,7 @@ cargo test -p display-testing-doclint --test governance
 
 Expected: compilation fails because `validate_tree` and `Violation` do not exist.
 
-Add failing regression cases for governed-document dependency references: a missing dependency ID, duplicate ID, self dependency, a two-document cycle (`REF-OUTPUT-001`/`SPEC-ANALYSIS-003`), a longer cycle, and a valid acyclic graph. Fixture files must live under the governed documentation subdirectories; root-level temporary Markdown files are not governed. Placeholder fixtures must use a pattern actually recognized by the prompt detector.
+Add failing regression cases for governed-document dependency references: a missing dependency ID, duplicate ID, self dependency, a two-document cycle (`REF-OUTPUT-001`/`SPEC-ANALYSIS-003`), a longer cycle, and a valid acyclic graph. Fixture files must live under the governed documentation subdirectories; root-level temporary Markdown files are not governed. Cover non-index `tasks/` records: an incomplete task fails with `MISSING_METADATA` for missing required metadata, and a task reusing a duplicate governed ID fails with `DUPLICATE_DOCUMENT_ID`. A valid task counts as governed; `tasks/README.md` remains an index and does not require metadata. Placeholder fixtures must use a pattern actually recognized by the prompt detector.
 
 - [ ] **Step 3: Implement the validator**
 
@@ -246,7 +246,7 @@ pub fn validate_tree(root: &Path)
     let link_re = Regex::new(r"\[[^\]\r\n]+\]\(([^)]+)\)")
         .expect("static link regex");
     let prompt_re = Regex::new(
-        r"\[(?:Delivery Name|Subsystem Name|Implementation Slice Name|Task Name|Decision Title|Convention Name|Reference Name|NNN|YYYY-MM-DD|Document IDs)[^\]]*\]", 
+        r"\[(?:Delivery Name|Subsystem Name|Implementation Slice Name|Task Name|Decision Title|Convention Name|Reference Name|NNN|YYYY-MM-DD|Document IDs)[^\]]*\]",
     ).expect("static prompt regex");
     let unfinished = [
         ["TO", "DO"].concat(),
@@ -292,6 +292,7 @@ pub fn validate_tree(root: &Path)
                 || relative_text.starts_with("phases/")
                 || relative_text.starts_with("specifications/")
                 || relative_text.starts_with("implementation/")
+                || relative_text.starts_with("tasks/")
                 || relative_text.starts_with("adr/")
                 || relative_text.starts_with("reference/")
                 || relative_text.starts_with("conventions/")

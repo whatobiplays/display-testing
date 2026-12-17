@@ -33,7 +33,7 @@ Host-side; initial device is NEEWER ER1-80.
 ## 5. Public Interfaces
 
 - `PursuitPlanner::plan(PursuitInputs, RigProfile) -> Result<PursuitPlan, PlanningError>`
-- `PursuitInputs { active_width_mm, physical_horizontal_pixels, observed_web_px_per_s, observed_refresh_hz, verified_native_pixel_scale, source_method }` for the live official TestUFO test. **Standard v1 accepts `verified_native_pixel_scale == 1:1` only**; the observed site speed is in physical display pixels per second only after native resolution/scale is established. Never treat an unverified browser/CSS-pixel speed as physical motion.
+- `PursuitInputs { active_width_mm, physical_horizontal_pixels, requested_web_px_per_s, observed_physical_px_per_frame, observed_web_px_per_s, observed_presentation_hz, observed_refresh_hz, verified_native_pixel_scale, source_method }` for the live official TestUFO test. **Standard v1 accepts `verified_native_pixel_scale == 1:1` only**; `requested_web_px_per_s` records the numeric page setting, not a measurement. Corroborate the physical displacement per presented frame and the stable presentation cadence (`observed_presentation_hz`) matching the actual refresh, then derive `observed_web_px_per_s` as their product. The observed speed is physical display pixels per second only after native resolution/scale is established. Never treat a page label or an unverified browser/CSS-pixel speed as physical motion.
 
 ## 6. Data and State Model
 
@@ -44,7 +44,7 @@ Host-side; initial device is NEEWER ER1-80.
 
 ## 7. Workflows and State Transitions
 
-- On the handheld in the same browser, verify native panel timing/physical resolution and `https://testufo.com/resolution`: TestUFO's `Pixel Scale` set to `1:1 Display Native`, observed `Scale: 100.000%`, absence of scaling artifacts, and fullscreen resolution equal to the physical panel. On Android undo pinch-zoom. **Reverify effective scale, fullscreen, 960 px/s and stable FPS/VSYNC on the Ghosting page itself after navigation**; the separate resolution test alone does not qualify the later stimulus. Reject missing/changed 1:1 evidence before calculating slider speed/exposure, mapping through calibration, travel, and presenting the operator plan.
+- On the handheld in the same browser, verify native panel timing/physical resolution and `https://testufo.com/resolution`: TestUFO's `Pixel Scale` set to `1:1 Display Native`, observed `Scale: 100.000%`, absence of scaling artifacts, and fullscreen resolution equal to the physical panel. On Android undo pinch-zoom. **Reverify effective scale, fullscreen, the requested Classic 960 px/s label and stable FPS/VSYNC on the Ghosting page itself after navigation**; the separate resolution test alone does not qualify the later stimulus. Record the label, observed physical displacement per frame, verified presentation cadence and resulting physical speed separately with their evidence. Reject missing/changed 1:1 evidence or missing, inconsistent or nonconforming physical motion evidence before calculating slider speed/exposure, mapping through calibration, travel, and presenting the operator plan. A documented, physically qualified standard-method tolerance applies only where its scope explicitly covers the observed stimulus speed; slider calibration alone does not qualify a different stimulus. Without such applicable tolerance, a demonstrated mismatch to the required 960 physical px/s blocks standard-method capture. Use only the qualified observed speed in the slider calculation.
 
 ## 8. Persistence
 
@@ -78,6 +78,7 @@ No external control connection.
 - Known 151 mm/1920 px/960 px/s case equals 75.5 mm/s
 - Refresh exposure table tests
 - Boundary/travel tests, including 151 mm/1920 physical px at 1:1 -> 75.5 mm/s; 2× pixel scale at site speed 960 -> `UnsupportedPixelScale` rather than an erroneous 75.5 mm/s plan (actual physical motion would be 151 mm/s); unverified scale, zoom/rotation changes after preflight, unreachable true-960 geometry, 60-fps-capped high-refresh browser, versioned alternative planning, and method incompatibility
+- Nominal-versus-delivered regression: a Classic 960 label with 7 physical px/frame at a verified 144 Hz delivers 1008 physical px/s. Without applicable standard-method qualification, reject it as nonconforming instead of generating a 960-based plan; missing displacement or cadence evidence also blocks planning.
 - Calibration/qualification tests prove repeatable physical measurements establish speed/alignment/exposure tolerances and that an unqualified rig cannot produce quantitative comparison eligibility
 
 ## 15. Out of Scope
